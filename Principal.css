@@ -11695,7 +11695,7 @@ body.light-mode .auth-split-card {
 body:not(.light-mode) #authModal .auth-split-card,
 body:not(.light-mode) .auth-split-card {
   background-color: #111622 !important;
-  background-image: url("Principal/LoginDark.png") !important;
+  background-image: url("Principal/FondoLoginDark.png") !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: cover !important;
@@ -12194,7 +12194,7 @@ body:not(.light-mode) .auth-switch-button {
   .auth-modal-overlay {
     padding: 0;
     background-color: #f4f8fc !important;
-    background-image: url("Principal/LoginCelular.png") !important;
+    background-image: url("Principal/Logincelular.png") !important;
     background-repeat: no-repeat !important;
     background-position: center center !important;
     background-size: cover !important;
@@ -12206,7 +12206,7 @@ body:not(.light-mode) .auth-switch-button {
   body.light-mode #authModal.auth-modal-overlay,
   body.light-mode .auth-modal-overlay {
     background-color: #f4f8fc !important;
-    background-image: url("Principal/LoginCelular.png") !important;
+    background-image: url("Principal/Logincelular.png") !important;
     background-repeat: no-repeat !important;
     background-position: center center !important;
     background-size: cover !important;
@@ -12215,7 +12215,7 @@ body:not(.light-mode) .auth-switch-button {
   body:not(.light-mode) #authModal.auth-modal-overlay,
   body:not(.light-mode) .auth-modal-overlay {
     background-color: #0c0f17 !important;
-    background-image: url("Principal/LoginCelularDark.png") !important;
+    background-image: url("Principal/logincelulardark.png") !important;
     background-repeat: no-repeat !important;
     background-position: center center !important;
     background-size: cover !important;
@@ -13471,7 +13471,7 @@ body:not(.light-mode) #profileCardEditor {
     margin: 0 !important;
   }
   .spotify-actions-bar {
-    display: flex !important;
+    display: flex;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -13494,7 +13494,7 @@ body:not(.light-mode) #profileCardEditor {
     height: 35px !important;
     padding: 0 8px !important;
     border-radius: 9999px !important;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center !important;
     justify-content: center !important;
     gap: 5px !important;
@@ -13570,7 +13570,7 @@ body:not(.light-mode) #profileCardEditor {
     letter-spacing: 0.01em !important;
   }
   .spotify-menu-item {
-    display: flex !important;
+    display: flex;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -16840,5 +16840,3 @@ body.light-mode .edge-swipe-hint.is-ready {
   transform: none !important;
   pointer-events: auto !important;
 }
-
-.offline-toast-indicator { display: none !important; }
