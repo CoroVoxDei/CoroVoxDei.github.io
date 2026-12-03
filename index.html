@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;800&family=Poppins:wght@400;600&family=Raleway:wght@700&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Principal.css?v=31.3">
-  <link rel="stylesheet" href="admin.css?v=31.3">
+  <link rel="stylesheet" href="Principal.css?v=31.6">
+  <link rel="stylesheet" href="admin.css?v=31.6">
   <!-- Librería para convertir HTML a Imagen -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
   <!-- Librería para Arrastrar y Soltar (SortableJS) -->
@@ -115,7 +115,7 @@
       <!-- Botón de menú lateral y logotipo principal -->
       <button type="button" id="menuBtn" class="icon-btn menu-btn" aria-label="Abrir menú" title="Menú">☰</button>
       <div class="logo-left logo-header" id="headerBrandLogo" title="Inicio Cancionero Vox Dei">
-        <img src="Principal/LogocompletoBlanco.png" alt="Vox Dei" class="logo header-main-logo" data-light="Principal/Logocompleto.png" data-dark="Principal/LogocompletoBlanco.png">
+        <img src="Principal/Logocompletoblanco.png" alt="Vox Dei" class="logo header-main-logo" data-light="Principal/Logocompleto.png" data-dark="Principal/Logocompletoblanco.png">
       </div>
     </div>
 
@@ -679,7 +679,7 @@
 
           <!-- ================= 2. BARRA DE ACCIONES (SIN FONDO, SEPARADA) ================= -->
           <div class="spotify-actions-standalone">
-            <div id="profileAdminPanel" class="spotify-actions-bar">
+            <div id="profileAdminPanel" class="spotify-actions-bar" style="display: none;">
               <button type="button" id="btnAdminCreateSong" class="btn-spotify-solid" title="Crear Canción" aria-label="Crear Canción">
                 <i data-lucide="plus"></i>
                 <span class="btn-text-full">Crear Nueva Canción</span>
@@ -740,7 +740,7 @@
             <h2 class="spotify-section-heading">Cuenta y Preferencias</h2>
 
             <div class="spotify-menu-list">
-              <button type="button" id="btnProfileEditCovers" class="spotify-menu-item admin-only-setting-item">
+              <button type="button" id="btnProfileEditCovers" class="spotify-menu-item admin-only-setting-item" style="display: none;">
                 <div class="spotify-menu-left">
                   <i data-lucide="palette"></i>
                   <span>Personalizar Portadas y Frases Litúrgicas</span>
@@ -876,7 +876,7 @@
       <main class="content profile-content-container">
         <div class="auth-welcome-hero-card">
           <div class="auth-logo-center" style="margin-bottom: 12px;">
-            <img src="Principal/LogocompletoBlanco.png" class="logo auth-brand-logo" data-light="Principal/Logocompleto.png" data-dark="Principal/LogocompletoBlanco.png" alt="Vox Dei Logo" style="max-height: 56px;">
+            <img src="Principal/Logocompletoblanco.png" class="logo auth-brand-logo" data-light="Principal/Logocompleto.png" data-dark="Principal/Logocompletoblanco.png" alt="Vox Dei Logo" style="max-height: 56px;">
           </div>
           <h2 class="auth-panel-title">Bienvenido a Vox Dei Cloud</h2>
           <p class="auth-panel-sub" style="max-width: 440px; margin: 0 auto 24px;">Sincroniza tus cantos, esquemas de misa y tonos preferidos en la nube para acceder desde cualquier dispositivo.</p>
@@ -1942,7 +1942,7 @@
         <!-- Contenido Hero del Panel Izquierdo -->
         <div class="auth-hero-content">
           <div class="auth-brand-badge">
-            <img src="Principal/LogoverticalBlanco.png" class="auth-brand-logo" data-light="Principal/Logovertical.png" data-dark="Principal/LogoverticalBlanco.png" alt="Vox Dei Logo">
+            <img src="Principal/Logoverticalblanco.png" class="auth-brand-logo" data-light="Principal/Logovertical.png" data-dark="Principal/Logoverticalblanco.png" alt="Vox Dei Logo">
           </div>
 
           <h1 class="auth-hero-title">
@@ -1997,7 +1997,7 @@
       <div class="auth-form-panel">
         <!-- Logo Header para Pantallas Móviles -->
         <div class="auth-mobile-header">
-          <img src="Principal/LogoverticalBlanco.png" class="auth-mobile-logo" data-light="Principal/Logovertical.png" data-dark="Principal/LogoverticalBlanco.png" alt="Vox Dei Logo">
+          <img src="Principal/Logoverticalblanco.png" class="auth-mobile-logo" data-light="Principal/Logovertical.png" data-dark="Principal/Logoverticalblanco.png" alt="Vox Dei Logo">
         </div>
 
         <div class="auth-panel-header">
@@ -2385,7 +2385,7 @@
        - admin.js (Módulo CMS y administración)
   ========================================================== -->
   <script src="https://unpkg.com/lucide@1.70.0/dist/umd/lucide.min.js" integrity="sha384-64z4N640tVzhAicQVGzxE/48VNN9yS53U5kv9UH8ca7xGU4KSJ9zz8nD4C2BEerP" crossorigin="anonymous" defer></script>
-  <script type="module" src="Principal.js?v=31.3"></script>
-  <script type="module" src="admin.js?v=31.3"></script>
+  <script type="module" src="Principal.js?v=31.6"></script>
+  <script type="module" src="admin.js?v=31.6"></script>
 </body>
 </html>
