@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 /* ========================
@@ -348,12 +348,15 @@ const AuthEngine = {
         isNewUser = !(await getDoc(doc(db, "users", userCredential.user.uid))).exists();
       } catch (e) {}
       try {
-        await setDoc(doc(db, "users", userCredential.user.uid), {
-          email: userCredential.user.email,
-          createdAt: new Date().toISOString(),
-          provider: "google"
-        });
-        if (isNewUser) await AuthEngine.bumpCommunityCounter();
+        // Solo se crea la primera vez: así no se pisa su fecha de registro cada vez que entra
+        if (isNewUser) {
+          await setDoc(doc(db, "users", userCredential.user.uid), {
+            email: userCredential.user.email,
+            createdAt: new Date().toISOString(),
+            provider: "google"
+          }, { merge: true });
+          await AuthEngine.bumpCommunityCounter();
+        }
       } catch (e) {
         console.warn("No se pudo guardar la estadística en Firestore:", e);
       }
@@ -460,39 +463,30 @@ const AuthEngine = {
 };
 window.AuthEngine = AuthEngine;
 
-// --- ENGINE DE SINCRONIZACIÓN DE REPERTORIOS (FIREBASE + LOCALSTORAGE) ---
+// --- DATOS DE LA CUENTA: LA NUBE ES LA COPIA OFICIAL; LOCALSTORAGE ES LA COPIA DEL DISPOSITIVO ---
+// Un documento por cuenta: repertorios/{uid} = { repertorios (guardados), activo: { songs, context }, perfil, updatedAt }
 const SyncEngine = {
-  saveRepertorios: async function(user, repertorios) {
-    if (!user) return;
-    if (isFirebaseReal) {
-      try {
-        await setDoc(doc(db, "repertorios", user.uid), {
-          repertorios: repertorios,
-          updatedAt: new Date().toISOString()
-        });
-      } catch (e) {
-        console.warn("No se pudo guardar repertorios en Firestore:", e?.message || e);
-      }
-    } else {
-      localStorage.setItem(`simulated_cloud_repertorios_${user.uid}`, JSON.stringify(repertorios));
+  // Guarda (mezclando campos) los datos de la cuenta. Devuelve true solo si la nube confirmó el guardado.
+  saveAccountData: async function(user, data) {
+    if (!user || !isFirebaseReal) return false;
+    try {
+      await setDoc(doc(db, "repertorios", user.uid), { ...data, updatedAt: new Date().toISOString() }, { merge: true });
+      return true;
+    } catch (e) {
+      console.warn("No se pudieron guardar los datos de la cuenta en Firestore:", e?.message || e);
+      return false;
     }
   },
 
-  loadRepertorios: async function(user) {
-    if (!user) return null;
-    if (isFirebaseReal) {
-      try {
-        const docSnap = await getDoc(doc(db, "repertorios", user.uid));
-        if (docSnap.exists()) {
-          return docSnap.data().repertorios;
-        }
-      } catch (e) {
-        console.warn("No se pudo cargar repertorios de Firestore:", e?.message || e);
-      }
-      return null;
-    } else {
-      const data = localStorage.getItem(`simulated_cloud_repertorios_${user.uid}`);
-      return data ? JSON.parse(data) : null;
+  // ok=false significa que no se pudo leer (sin conexión o sin permiso); ok=true con data=null, que la cuenta aún no tiene datos.
+  loadAccountData: async function(user) {
+    if (!user || !isFirebaseReal) return { ok: false, data: null };
+    try {
+      const docSnap = await getDoc(doc(db, "repertorios", user.uid));
+      return { ok: true, data: docSnap.exists() ? docSnap.data() : null };
+    } catch (e) {
+      console.warn("No se pudieron cargar los datos de la cuenta de Firestore:", e?.message || e);
+      return { ok: false, data: null };
     }
   }
 };
@@ -506,37 +500,294 @@ window.getCurrentUser = () => {
 };
 
 window.saveLocalAndCloudRepertorios = async function(repertoriosArray) {
-  localStorage.setItem("saved_repertorios", JSON.stringify(repertoriosArray));
-  const currentUser = window.getCurrentUser();
-  if (currentUser) {
-    await SyncEngine.saveRepertorios(currentUser, repertoriosArray);
-  }
-};
+  const now = Date.now();
+  const previous = readLocalJSON("saved_repertorios", []);
+  const before = new Map(previous.map((rep) => [rep.id, rep]));
 
-window.syncLocalAndCloudOnLogin = async function(user) {
-  const cloudReps = await SyncEngine.loadRepertorios(user);
-  const localReps = JSON.parse(localStorage.getItem("saved_repertorios")) || [];
-  
-  if (!cloudReps || cloudReps.length === 0) {
-    if (localReps.length > 0) {
-      await SyncEngine.saveRepertorios(user, localReps);
-    }
-    return;
-  }
-  
-  // Unir listas locales y en la nube
-  const merged = [...cloudReps];
-  localReps.forEach(localRep => {
-    if (!merged.some(cloudRep => cloudRep.id === localRep.id)) {
-      merged.push(localRep);
-    }
+  // Cada repertorio nuevo o modificado recibe su fecha de edición (sirve para decidir cuál versión gana entre dispositivos)
+  const stamped = repertoriosArray.map((rep) => {
+    const old = before.get(rep.id);
+    const unchanged = old && stableStringify({ ...old, updatedAt: 0 }) === stableStringify({ ...rep, updatedAt: 0 });
+    return unchanged ? { ...rep, updatedAt: old.updatedAt || 0 } : { ...rep, updatedAt: now };
   });
-  
-  localStorage.setItem("saved_repertorios", JSON.stringify(merged));
-  await SyncEngine.saveRepertorios(user, merged);
-  
-  if (typeof window.renderizarRepertoriosGuardados === "function") {
-    window.renderizarRepertoriosGuardados();
+
+  // Los repertorios que ya no están se anotan como borrados, para que no reaparezcan desde otro dispositivo
+  const stillThere = new Set(repertoriosArray.map((rep) => rep.id));
+  const deleted = readLocalJSON(DELETED_REPS_KEY, {});
+  previous.forEach((rep) => { if (!stillThere.has(rep.id)) deleted[rep.id] = now; });
+
+  localStorage.setItem(DELETED_REPS_KEY, JSON.stringify(deleted));
+  localStorage.setItem("saved_repertorios", JSON.stringify(stamped));
+  scheduleAccountSync(300);
+};
+// uid de la cuenta a la que pertenecen los datos guardados en este dispositivo (sin valor = datos sin cuenta)
+const DATA_OWNER_KEY = "voxdei_data_owner";
+// { idDelRepertorio: fechaDeBorrado } para que un repertorio borrado no reaparezca desde otro dispositivo
+const DELETED_REPS_KEY = "voxdei_deleted_repertorios";
+// Estado de la última sincronización confirmada: { activeHash, activeTs }
+const SYNC_BASE_KEY = "voxdei_sync_base";
+const SYNC_DEBOUNCE_MS = 1500;
+let accountSyncTimer = null;
+let accountUnsubscribe = null;
+let accountSyncQueue = Promise.resolve();
+
+// Llave local del perfil de una cuenta (única definición)
+function getProfileStorageKey(user) {
+  if (!user) return "voxdei_user_profile_guest";
+  return `voxdei_user_profile_${user.uid || user.email}`;
+}
+
+function readLocalJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+// Comparación de datos que no depende del orden de las llaves
+function stableStringify(value) {
+  return JSON.stringify(value ?? null, (key, val) => {
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      return Object.keys(val).sort().reduce((acc, k) => { acc[k] = val[k]; return acc; }, {});
+    }
+    return val;
+  });
+}
+
+function hashSongs(songs) {
+  const text = stableStringify(songs || []);
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+  return String(hash);
+}
+
+// Único punto por donde cambia el repertorio activo: lo guarda, marca la hora del cambio y programa el envío a la nube
+function setActiveRepertorio(songs) {
+  localStorage.setItem("repertorio", JSON.stringify(songs));
+  const context = window.getRepertorioContext();
+  localStorage.setItem("repertorio_context", JSON.stringify({ ...context, lastModified: Date.now() }));
+  scheduleAccountSync();
+}
+
+// Quita del dispositivo los datos de una cuenta
+function clearLocalAccountData(user) {
+  ["repertorio", "repertorio_context", "saved_repertorios", DATA_OWNER_KEY, DELETED_REPS_KEY, SYNC_BASE_KEY]
+    .forEach((key) => localStorage.removeItem(key));
+  if (user) localStorage.removeItem(getProfileStorageKey(user));
+}
+
+// Vuelve a dibujar todo lo que depende del repertorio (lista activa, guardados, etiquetas y botones de las canciones)
+function refreshRepertorioViews() {
+  try {
+    renderizarRepertorio(readLocalJSON("repertorio", []));
+    if (typeof window.renderizarRepertoriosGuardados === "function") window.renderizarRepertoriosGuardados();
+    if (typeof window.renderRepertorioContext === "function") window.renderRepertorioContext();
+    initSongButtons();
+  } catch (e) {
+    console.warn("No se pudo refrescar la vista del repertorio:", e?.message || e);
+  }
+}
+
+// Mezcla lo que hay en la nube con lo que hay en este dispositivo y deja el resultado en el dispositivo.
+//  - Repertorios guardados: por cada uno gana la edición más reciente; los borrados no vuelven.
+//  - Repertorio activo: gana el último cambio; si ambos lados cambiaron, el que pierde queda en Guardados.
+//  - Perfil: gana el editado más recientemente (empate: la nube).
+function reconcileAccountData(user, cloud) {
+  cloud = cloud || {};
+  const now = Date.now();
+
+  const deleted = {};
+  [cloud.borrados || {}, readLocalJSON(DELETED_REPS_KEY, {})].forEach((source) => {
+    Object.keys(source).forEach((id) => { deleted[id] = Math.max(deleted[id] || 0, Number(source[id]) || 0); });
+  });
+
+  const localSaved = readLocalJSON("saved_repertorios", []);
+  const byId = new Map();
+  const consider = (rep) => {
+    if (!rep || rep.id === undefined || deleted[rep.id]) return;
+    const current = byId.get(rep.id);
+    if (!current || (rep.updatedAt || 0) > (current.updatedAt || 0)) byId.set(rep.id, rep);
+  };
+  (Array.isArray(cloud.repertorios) ? cloud.repertorios : []).forEach(consider);
+  localSaved.forEach(consider);
+  const mergedReps = [...byId.values()];
+
+  const localSongs = readLocalJSON("repertorio", []);
+  const localCtxStored = readLocalJSON("repertorio_context", null);
+  const cloudSongs = Array.isArray(cloud.activo?.songs) ? cloud.activo.songs : [];
+  const cloudCtx = cloud.activo?.context || null;
+  const base = readLocalJSON(SYNC_BASE_KEY, null);
+  const baseHash = base?.activeHash ?? hashSongs([]);
+  const localHash = hashSongs(localSongs);
+  const cloudHash = hashSongs(cloudSongs);
+  const localDirty = localHash !== baseHash;
+  const cloudChanged = cloudHash !== baseHash;
+
+  // Si el repertorio cambió sin anotar la hora, se toma "ahora" como hora del cambio
+  let localCtx = localCtxStored;
+  let localTs = localCtx?.lastModified || 0;
+  if (localDirty && localTs <= (base?.activeTs || 0)) {
+    localTs = now;
+    localCtx = { title: "Repertorio actual", isSaved: false, esquema: "ordinario", ...(localCtx || {}), lastModified: localTs };
+  }
+  const cloudTs = cloudCtx?.lastModified || 0;
+
+  let activeSongs = localSongs;
+  let activeCtx = localCtx;
+  let recovered = null;
+  if (localHash === cloudHash) {
+    activeCtx = localTs > cloudTs ? localCtx : (cloudCtx || localCtx);
+  } else if (localDirty && cloudChanged) {
+    const localWins = localTs > cloudTs;
+    activeSongs = localWins ? localSongs : cloudSongs;
+    activeCtx = localWins ? localCtx : cloudCtx;
+    const loser = localWins ? cloudSongs : localSongs;
+    if (loser.length > 0) recovered = loser;
+  } else if (cloudChanged) {
+    activeSongs = cloudSongs;
+    activeCtx = cloudCtx;
+  }
+
+  if (recovered && !mergedReps.some((rep) => hashSongs(rep.songs) === hashSongs(recovered))) {
+    mergedReps.push({
+      id: String(now),
+      name: "Repertorio recuperado",
+      songs: recovered,
+      date: new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }),
+      updatedAt: now
+    });
+  }
+  const idNumber = (rep) => parseInt(String(rep.id).replace(/\D/g, ""), 10) || 0;
+  mergedReps.sort((a, b) => idNumber(b) - idNumber(a));
+
+  const profileKey = getProfileStorageKey(user);
+  const localProfile = readLocalJSON(profileKey, null);
+  const cloudProfile = cloud.perfil || null;
+  let profile = localProfile;
+  if (cloudProfile && (!localProfile || (cloudProfile.updatedAt || 0) >= (localProfile.updatedAt || 0))) {
+    profile = cloudProfile;
+  }
+
+  const localState = stableStringify({ saved: localSaved, songs: localSongs, ctx: localCtxStored, profile: localProfile, deleted: readLocalJSON(DELETED_REPS_KEY, {}) });
+  const nextState = stableStringify({ saved: mergedReps, songs: activeSongs, ctx: activeCtx ?? null, profile: profile ?? null, deleted });
+  const localChanged = localState !== nextState;
+  if (localChanged) {
+    localStorage.setItem("saved_repertorios", JSON.stringify(mergedReps));
+    localStorage.setItem("repertorio", JSON.stringify(activeSongs));
+    if (activeCtx) localStorage.setItem("repertorio_context", JSON.stringify(activeCtx));
+    else localStorage.removeItem("repertorio_context");
+    if (profile) localStorage.setItem(profileKey, JSON.stringify(profile));
+    localStorage.setItem(DELETED_REPS_KEY, JSON.stringify(deleted));
+  }
+
+  const merged = { repertorios: mergedReps, activo: { songs: activeSongs, context: activeCtx ?? null }, borrados: deleted };
+  if (profile) merged.perfil = profile;
+  const cloudView = {
+    repertorios: Array.isArray(cloud.repertorios) ? cloud.repertorios : [],
+    activo: { songs: cloudSongs, context: cloudCtx },
+    borrados: cloud.borrados || {}
+  };
+  if (cloud.perfil) cloudView.perfil = cloud.perfil;
+
+  return {
+    merged,
+    localChanged,
+    needsUpload: stableStringify(cloudView) !== stableStringify(merged),
+    profileChanged: stableStringify(localProfile) !== stableStringify(profile ?? null),
+    newBase: { activeHash: hashSongs(activeSongs), activeTs: activeCtx?.lastModified || 0 }
+  };
+}
+
+// Las sincronizaciones se hacen de una en una para que no se pisen entre sí
+function enqueueAccountSync(task) {
+  const run = accountSyncQueue.then(task, task);
+  accountSyncQueue = run.catch(() => {});
+  return run;
+}
+
+async function applyCloudData(user, cloudData) {
+  if (window.getCurrentUser()?.uid !== user.uid) return true; // la sesión ya no es esta
+  const outcome = reconcileAccountData(user, cloudData);
+  let ok = true;
+  if (outcome.needsUpload) ok = await SyncEngine.saveAccountData(user, outcome.merged);
+  if (ok) localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(outcome.newBase));
+  if (outcome.localChanged) refreshRepertorioViews();
+  if (outcome.profileChanged && typeof window.renderUserProfile === "function") window.renderUserProfile(user);
+  return ok;
+}
+
+// Lee la nube, mezcla y sube lo que falte. Devuelve true solo si todo quedó confirmado en la nube.
+function syncAccountNow(user) {
+  return enqueueAccountSync(async () => {
+    const result = await SyncEngine.loadAccountData(user);
+    if (!result.ok) return false;
+    return applyCloudData(user, result.data);
+  });
+}
+
+// Envío automático: se espera un momento por si siguen llegando cambios y luego se sincroniza una sola vez
+function scheduleAccountSync(delay = SYNC_DEBOUNCE_MS) {
+  if (!isFirebaseReal || !window.getCurrentUser()) return;
+  clearTimeout(accountSyncTimer);
+  accountSyncTimer = setTimeout(runScheduledAccountSync, delay);
+}
+
+async function runScheduledAccountSync() {
+  accountSyncTimer = null;
+  const user = window.getCurrentUser();
+  if (!user || navigator.onLine === false) return; // sin conexión: se reintenta cuando vuelva
+  try {
+    if (!(await syncAccountNow(user))) scheduleAccountSync(20000);
+  } catch (e) {
+    scheduleAccountSync(20000);
+  }
+}
+
+window.addEventListener("online", () => scheduleAccountSync(500));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && accountSyncTimer) {
+    clearTimeout(accountSyncTimer);
+    runScheduledAccountSync();
+  }
+});
+
+// Cambios en vivo: lo que se modifique en otro dispositivo llega a este sin recargar
+function startAccountListener(user) {
+  stopAccountSync();
+  if (!user || !isFirebaseReal) return;
+  accountUnsubscribe = onSnapshot(doc(db, "repertorios", user.uid), (snap) => {
+    if (snap.metadata?.hasPendingWrites || !snap.exists()) return; // eco de nuestro propio guardado
+    enqueueAccountSync(() => applyCloudData(user, snap.data()));
+  }, (err) => {
+    console.warn("La sincronización en vivo no está disponible:", err?.message || err);
+  });
+}
+
+function stopAccountSync() {
+  clearTimeout(accountSyncTimer);
+  accountSyncTimer = null;
+  if (accountUnsubscribe) {
+    accountUnsubscribe();
+    accountUnsubscribe = null;
+  }
+}
+
+// Al iniciar sesión: se descartan datos de otra cuenta, se sincroniza y se activan los cambios en vivo
+window.syncLocalAndCloudOnLogin = async function(user) {
+  if (!user) return;
+  try {
+    const owner = localStorage.getItem(DATA_OWNER_KEY);
+    if (owner && owner !== user.uid) {
+      clearLocalAccountData({ uid: owner });
+      refreshRepertorioViews();
+    }
+    localStorage.setItem(DATA_OWNER_KEY, user.uid);
+    await syncAccountNow(user);
+    startAccountListener(user);
+  } catch (e) {
+    console.warn("No se pudo sincronizar la cuenta al iniciar sesión:", e?.message || e);
   }
 };
 
@@ -906,7 +1157,7 @@ document.getElementById("btnBottomNavConfig")?.addEventListener("click", (e) => 
 document.getElementById("btnSidebarNewSong")?.addEventListener("click", () => {
   closeSidebar();
   if (typeof window.isCurrentUserEditor === "function" && !window.isCurrentUserEditor()) {
-    showToast("Acceso exclusivo para el administrador (jhonbastidas2805@gmail.com).", "warning");
+    showToast("Acceso exclusivo para administradores.", "warning");
     return;
   }
   if (typeof window.openNewSongSheet === "function") {
@@ -2468,6 +2719,7 @@ window.touchRepertorioModified = function(title = null, isSaved = false, esquema
     esquema: esquema || current.esquema || "ordinario"
   };
   localStorage.setItem("repertorio_context", JSON.stringify(updated));
+  scheduleAccountSync();
   window.renderRepertorioContext();
 };
 
@@ -2532,7 +2784,7 @@ window.moverCancionRepertorio = function(index, direction) {
   if (targetIndex < 0 || targetIndex >= rep.length) return;
   const item = rep.splice(index, 1)[0];
   rep.splice(targetIndex, 0, item);
-  localStorage.setItem("repertorio", JSON.stringify(rep));
+  setActiveRepertorio(rep);
   window.touchRepertorioModified(null, false);
   renderizarRepertorio(rep);
   if (typeof initSongButtons === "function") initSongButtons();
@@ -2690,7 +2942,7 @@ function renderizarRepertorio(lista, esBusqueda = false) {
           let rep = JSON.parse(localStorage.getItem("repertorio")) || [];
           const itemMovido = rep.splice(evt.oldIndex, 1)[0];
           rep.splice(evt.newIndex, 0, itemMovido);
-          localStorage.setItem("repertorio", JSON.stringify(rep));
+          setActiveRepertorio(rep);
           window.touchRepertorioModified(null, false);
           
           Array.from(contenedor.children).forEach((child, i) => {
@@ -2721,7 +2973,7 @@ window.borrarCancion = async function(title, author = "", songIndex = null) {
   } else {
     rep = rep.filter(s => !(s.title === title && (s.author || "").trim() === author.trim()));
   }
-  localStorage.setItem("repertorio", JSON.stringify(rep));
+  setActiveRepertorio(rep);
   window.touchRepertorioModified(null, false);
   const searchInput = document.getElementById("searchRepertorioInput");
   const query = searchInput ? searchInput.value.trim() : "";
@@ -2754,7 +3006,7 @@ window.limpiarRepertorio = async function() {
     icon: "alert-triangle"
   });
   if (ok) {
-    localStorage.removeItem("repertorio");
+    setActiveRepertorio([]);
     window.touchRepertorioModified("Repertorio actual", false);
     renderizarRepertorio([]);
     initSongButtons();
@@ -2818,7 +3070,7 @@ window.cargarRepertorioEnActivo = async function(repertorioId) {
     if (!ok) return;
   }
 
-  localStorage.setItem("repertorio", JSON.stringify(target.songs));
+  setActiveRepertorio(target.songs);
   window.touchRepertorioModified(target.name, true);
   if (typeof renderizarRepertorio === "function") {
     renderizarRepertorio(target.songs);
@@ -4417,7 +4669,7 @@ window.procesarRepertorioResuelto = function(repName, songsToProcess) {
   }
 
   // 1. Guardar en Repertorio Activo
-  localStorage.setItem("repertorio", JSON.stringify(resolvedSongs));
+  setActiveRepertorio(resolvedSongs);
   if (typeof renderizarRepertorio === "function") {
     renderizarRepertorio(resolvedSongs);
   }
@@ -4912,7 +5164,7 @@ onDomReady(() => {
     window.saveLocalAndCloudRepertorios(saved);
     
     // Al guardar el repertorio se elimina de activo (se traslada a Guardados)
-    localStorage.setItem("repertorio", "[]");
+    setActiveRepertorio([]);
     window.touchRepertorioModified("Repertorio actual", false);
     if (typeof window.renderizarRepertorio === "function") {
       window.renderizarRepertorio([]);
@@ -5143,7 +5395,7 @@ onDomReady(() => {
     if (logoutBtnMain) {
       logoutBtnMain.click();
     } else {
-      AuthEngine.signOut();
+      performLogout();
     }
   });
 
@@ -5373,14 +5625,9 @@ onDomReady(() => {
   });
 
   // GESTIÓN DE PERFIL DE MÚSICO
-  const getUserProfileKey = (user) => {
-    if (!user) return "voxdei_user_profile_guest";
-    return `voxdei_user_profile_${user.uid || user.email}`;
-  };
-
   const getUserProfile = (user) => {
     if (!user) return null;
-    const key = getUserProfileKey(user);
+    const key = getProfileStorageKey(user);
     const stored = localStorage.getItem(key);
     if (stored) {
       try {
@@ -5403,34 +5650,23 @@ onDomReady(() => {
 
   const saveUserProfile = (user, profileData) => {
     if (!user) return;
-    const key = getUserProfileKey(user);
-    localStorage.setItem(key, JSON.stringify(profileData));
+    const key = getProfileStorageKey(user);
+    localStorage.setItem(key, JSON.stringify({ ...profileData, updatedAt: Date.now() }));
+    scheduleAccountSync();
   };
 
-  const MASTER_ADMIN_EMAIL = "jhonbastidas2805@gmail.com";
-  window.MASTER_ADMIN_EMAIL = MASTER_ADMIN_EMAIL;
+  // El correo del administrador maestro y la lista de editores se definen UNA sola vez, en admin.js
+  // (window.MASTER_ADMIN_EMAIL y window.isUserEditor). Aquí solo se consultan.
+  const isMasterUser = (user) => {
+    const email = user?.email ? user.email.toLowerCase().trim() : "";
+    const master = String(window.MASTER_ADMIN_EMAIL || "").toLowerCase().trim();
+    return !!email && !!master && email === master;
+  };
 
   const isUserEditor = (user) => {
-    let activeUser = user;
-    if (!activeUser || !activeUser.email) {
-      activeUser = AuthEngine.getCurrentUser();
-    }
-    if (!activeUser || !activeUser.email) {
-      const cached = localStorage.getItem("voxdei_last_logged_user");
-      if (cached) {
-        try { activeUser = JSON.parse(cached); } catch (e) {}
-      }
-    }
-    if (!activeUser || !activeUser.email) return false;
-    const email = activeUser.email.toLowerCase().trim();
-    // Exclusivo para jhonbastidas2805@gmail.com
-    return email === MASTER_ADMIN_EMAIL.toLowerCase();
+    if (typeof window.isUserEditor === "function") return window.isUserEditor(user);
+    return isMasterUser(user);
   };
-
-  window.isCurrentUserEditor = () => {
-    return isUserEditor();
-  };
-  window.isCurrentUserAdmin = window.isCurrentUserEditor;
 
   const getActiveViewMode = () => {
     return localStorage.getItem("voxdei_active_view_mode") || "editor";
@@ -5615,8 +5851,8 @@ onDomReady(() => {
       initials = user.email.charAt(0).toUpperCase();
     }
 
-    const isMaster = user.email && user.email.toLowerCase().trim() === MASTER_ADMIN_EMAIL.toLowerCase();
-    const isEditor = isMaster || isUserEditor(user);
+    const isMaster = isMasterUser(user);
+    const isEditor = isUserEditor(user);
 
     let userRole = (profile && profile.role) || "Músico";
     if (isMaster) {
@@ -5903,23 +6139,49 @@ onDomReady(() => {
     window.toggleAppTheme(true);
   });
 
+  // Cerrar sesión: primero se guardan en la nube los datos de la cuenta; solo si se guardaron se quitan de este dispositivo.
+  const performLogout = async () => {
+    const user = AuthEngine.getCurrentUser();
+    if (user && isFirebaseReal) {
+      stopAccountSync();
+      const saved = await syncAccountNow(user);
+      if (!saved) {
+        const closeAnyway = await showConfirmModal({
+          title: "No se pudo guardar en la nube",
+          message: "No pudimos respaldar tus repertorios y tu perfil en tu cuenta (¿sin conexión?). Si cierras sesión ahora, se borrarán de este dispositivo y los perderás.",
+          confirmText: "Cerrar y borrar",
+          cancelText: "Quedarme",
+          danger: true,
+          icon: "alert-triangle"
+        });
+        if (!closeAnyway) {
+          startAccountListener(user);
+          return false;
+        }
+      }
+    }
+    stopAccountSync();
+    await AuthEngine.signOut();
+    clearLocalAccountData(user);
+    refreshRepertorioViews();
+    showLoggedOutUI();
+    return true;
+  };
+
   btnLogout?.addEventListener("click", async () => {
     const ok = await showConfirmModal({
       title: "Cerrar sesión",
-      message: "¿Estás seguro de que deseas cerrar la sesión? Al hacerlo, tus repertorios locales permanecerán intactos.",
+      message: "¿Estás seguro de que deseas cerrar la sesión? Tus repertorios y tu perfil se guardarán en tu cuenta y se quitarán de este dispositivo.",
       confirmText: "Cerrar sesión",
       cancelText: "Cancelar",
       danger: false,
       icon: "log-out"
     });
-    if (ok) {
-      try {
-        await AuthEngine.signOut();
-        showToast("Sesión finalizada con éxito.", "info");
-        showLoggedOutUI();
-      } catch (err) {
-        showToast("Error al cerrar sesión: " + err.message, "error");
-      }
+    if (!ok) return;
+    try {
+      if (await performLogout()) showToast("Sesión finalizada con éxito.", "info");
+    } catch (err) {
+      showToast("Error al cerrar sesión: " + err.message, "error");
     }
   });
 
@@ -6076,9 +6338,7 @@ onDomReady(() => {
   async function autoSeedCatalogToFirestore(user) {
     if (isAutoSeedingCatalog) return;
     if (!isFirebaseReal || !db) return;
-    const isMaster = user?.email && user.email.toLowerCase().trim() === MASTER_ADMIN_EMAIL.toLowerCase();
-    const isMasterOrEditor = isMaster || (typeof isUserEditor === "function" && isUserEditor(user));
-    if (!isMasterOrEditor) return;
+    if (!isUserEditor(user)) return;
 
     const alreadySeeded = localStorage.getItem("voxdei_catalog_autoseeded_v2");
     if (alreadySeeded === "true") return;
@@ -6130,7 +6390,7 @@ onDomReady(() => {
           youtube: song.youtube || "",
           tags: song.tags || "",
           updatedAt: new Date().toISOString(),
-          updatedBy: user.email || MASTER_ADMIN_EMAIL
+          updatedBy: user.email || "director"
         };
 
         await setDoc(doc(db, collName, songId), songPayload, { merge: true });
@@ -6167,6 +6427,7 @@ onDomReady(() => {
       if (authBadge) authBadge.style.display = "inline-block";
       renderUserProfile(user);
       await window.syncLocalAndCloudOnLogin(user);
+      renderUserProfile(user);
       loadCloudSongs();
       autoSeedCatalogToFirestore(user);
     } else {
@@ -6174,17 +6435,6 @@ onDomReady(() => {
       showLoggedOutUI();
     }
 
-    const isEditor = user && user.email && user.email.toLowerCase().trim() === "jhonbastidas2805@gmail.com";
-    document.querySelectorAll(".opt-edit-song").forEach(btn => {
-      btn.style.display = isEditor ? "flex" : "none";
-    });
-    const btnSidebarNewSong = document.getElementById("btnSidebarNewSong");
-    if (btnSidebarNewSong) btnSidebarNewSong.style.display = isEditor ? "flex" : "none";
-    const btnFloatingAddSong = document.getElementById("btnFloatingAddSong");
-    if (btnFloatingAddSong) btnFloatingAddSong.style.display = isEditor ? "flex" : "none";
-    const btnEditCurrentSong = document.getElementById("btnEditCurrentSong");
-    if (btnEditCurrentSong) btnEditCurrentSong.style.display = isEditor ? "inline-flex" : "none";
-    
     // Resetear formulario editor a vista principal
     if (profileCardEditor) profileCardEditor.style.display = "none";
     if (profileCardOverview) profileCardOverview.style.display = "";
@@ -7178,10 +7428,10 @@ function initSongButtons() {
       if (index === -1) {
         const type = songSection.dataset.type || "";
         currentRep.push({ id: songId, title, author, lyrics, type, audio, tags, category });
-        localStorage.setItem("repertorio", JSON.stringify(currentRep));
+        setActiveRepertorio(currentRep);
       } else {
         currentRep.splice(index, 1);
-        localStorage.setItem("repertorio", JSON.stringify(currentRep));
+        setActiveRepertorio(currentRep);
       }
 
       window.updateAllRepertoireButtons();
@@ -7848,10 +8098,10 @@ onDomReady(() => {
         const idx = curRep.findIndex(s => (s.title || "").toLowerCase().trim() === (titulo || "").toLowerCase().trim());
         if (idx === -1) {
           curRep.push({ title: titulo, author: autor, lyrics: letraHtml, type: tipo, audio: effectiveAudio, youtube: effectiveYoutube, category: category });
-          localStorage.setItem("repertorio", JSON.stringify(curRep));
+          setActiveRepertorio(curRep);
         } else {
           curRep.splice(idx, 1);
-          localStorage.setItem("repertorio", JSON.stringify(curRep));
+          setActiveRepertorio(curRep);
         }
         if (typeof window.updateAllRepertoireButtons === "function") window.updateAllRepertoireButtons();
         else if (typeof initSongButtons === "function") initSongButtons();
@@ -8324,11 +8574,11 @@ onDomReady(() => {
         youtube: window.currentOpenedSongData?.youtube || "",
         category: window.currentOpenedSongData?.category || ""
       });
-      localStorage.setItem("repertorio", JSON.stringify(curRep));
+      setActiveRepertorio(curRep);
       if (typeof showToast === "function") showToast(`"${titulo}" añadida a tu repertorio.`, "success");
     } else {
       curRep.splice(idx, 1);
-      localStorage.setItem("repertorio", JSON.stringify(curRep));
+      setActiveRepertorio(curRep);
       if (typeof showToast === "function") showToast(`"${titulo}" quitada de tu repertorio.`, "info");
     }
 
