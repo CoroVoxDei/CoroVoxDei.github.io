@@ -4,11 +4,13 @@
    Módulo desacoplado de Principal.js para máxima ligereza y rendimiento.
    ========================================================================== */
 
-import { doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 (function initAdminLayer() {
+  // Único lugar donde se define el correo del administrador maestro (Principal.js lo lee de aquí)
   const MASTER_ADMIN_EMAIL = "jhonbastidas2805@gmail.com";
+  window.MASTER_ADMIN_EMAIL = MASTER_ADMIN_EMAIL;
 
   // Enlaces directos a utilidades y estado global expuesto por Principal.js
   const getDb = () => window.db;
@@ -17,15 +19,14 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
   const showConfirmModal = (opts) => window.showConfirmModal ? window.showConfirmModal(opts) : Promise.resolve(confirm(opts.message || ""));
   const showPromptModal = (opts) => window.showPromptModal ? window.showPromptModal(opts) : Promise.resolve(prompt(opts.message || ""));
   
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  // Usuario activo: lo decide únicamente AuthEngine (Principal.js), que ya usa Firebase y su copia de arranque.
   const getActiveUser = () => {
     if (window.AuthEngine && typeof window.AuthEngine.getCurrentUser === "function") {
-      const u = window.AuthEngine.getCurrentUser();
-      if (u) return u;
-    }
-    if (window.currentUser) return window.currentUser;
-    const cached = localStorage.getItem("voxdei_last_logged_user") || localStorage.getItem("simulated_logged_user");
-    if (cached) {
-      try { return JSON.parse(cached); } catch (e) {}
+      return window.AuthEngine.getCurrentUser() || null;
     }
     return null;
   };
@@ -49,26 +50,32 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
   /* ==========================================================================
      1. GESTIÓN DE ROLES Y PERMISOS DE EDITORES (CMS EN PERFIL)
      ========================================================================== */
+  // Copia local de la lista oficial (Firestore: app_config/authorized_editors). Solo sirve para decidir sin conexión.
   const getAuthorizedEditors = () => {
     try {
       const list = JSON.parse(localStorage.getItem("voxdei_authorized_editors") || "[]");
-      return Array.isArray(list) ? list : [];
+      return Array.isArray(list) ? list.map((e) => String(e).toLowerCase().trim()).filter(Boolean) : [];
     } catch (e) {
       return [];
     }
   };
 
-  const isUserAdmin = (user) => {
-    const active = user || getActiveUser();
-    if (!active || !active.email) return false;
-    const email = active.email.toLowerCase().trim();
-    return email === MASTER_ADMIN_EMAIL.toLowerCase() || getAuthorizedEditors().includes(email);
+  const isUserMaster = (user) => {
+    const email = user?.email ? user.email.toLowerCase().trim() : "";
+    return !!email && email === MASTER_ADMIN_EMAIL.toLowerCase();
+  };
+
+  // Sin argumento usa la sesión actual; con null o sin correo devuelve false.
+  const isUserAdmin = (user = getActiveUser()) => {
+    if (!user || !user.email) return false;
+    return isUserMaster(user) || getAuthorizedEditors().includes(user.email.toLowerCase().trim());
   };
 
   const isUserEditor = (user) => {
     return isUserAdmin(user);
   };
 
+  window.isUserEditor = (user) => isUserEditor(user);
   window.isCurrentUserEditor = () => {
     const user = getActiveUser();
     return isUserEditor(user);
@@ -86,15 +93,15 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
     const editors = getAuthorizedEditors();
     
     if (editors.length === 0) {
-      container.innerHTML = `<span style="font-size: 0.84rem; color: #94a3b8; font-style: italic;">No hay editores secundarios asignados aún. Solo jhonbastidas2805@gmail.com administra el cancionero.</span>`;
+      container.innerHTML = `<span style="font-size: 0.84rem; color: #94a3b8; font-style: italic;">No hay editores secundarios asignados aún. Solo ${escapeHtml(MASTER_ADMIN_EMAIL)} administra el cancionero.</span>`;
       return;
     }
 
     container.innerHTML = editors.map(email => `
       <div class="editor-chip" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; margin: 4px;">
         <i data-lucide="user-check" style="width: 14px; height: 14px; color: #34d399;"></i>
-        <span>${email}</span>
-        <button type="button" class="btn-remove-editor" data-email="${email}" style="background: none; border: none; color: #f87171; cursor: pointer; display: flex; align-items: center; padding: 0 4px; font-size: 1.1rem; line-height: 1;" title="Revocar rol de editor">
+        <span>${escapeHtml(email)}</span>
+        <button type="button" class="btn-remove-editor" data-email="${escapeHtml(email)}" style="background: none; border: none; color: #f87171; cursor: pointer; display: flex; align-items: center; padding: 0 4px; font-size: 1.1rem; line-height: 1;" title="Revocar rol de editor">
           &times;
         </button>
       </div>
@@ -117,7 +124,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
     }
     const cleanEmail = email.toLowerCase().trim();
     if (cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase()) {
-      showToast("jhonbastidas2805@gmail.com ya es el Administrador Maestro.", "info");
+      showToast(`${MASTER_ADMIN_EMAIL} ya es el Administrador Maestro.`, "info");
       return;
     }
     let editors = getAuthorizedEditors();
@@ -155,9 +162,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
   };
 
   const updateEditorModeUI = (user = AuthEngine.getCurrentUser()) => {
-    const activeUser = user || getActiveUser();
-    const isMaster = activeUser?.email && activeUser.email.toLowerCase().trim() === MASTER_ADMIN_EMAIL.toLowerCase();
-    const isEditor = isMaster || isUserEditor(activeUser);
+    const isEditor = isUserEditor(user);
     const currentMode = getActiveViewMode(); // "editor" | "singer"
     
     const profileAdminPanel = document.getElementById("profileAdminPanel");
@@ -184,10 +189,6 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
 
     if (btnSidebarNewSong) {
       btnSidebarNewSong.style.display = isEditor ? "flex" : "none";
-    }
-
-    if (btnFloatingAddSong) {
-      btnFloatingAddSong.style.display = showEditorTools ? "flex" : "none";
     }
 
     // Ocultar o mostrar opciones de editar en los menús de 3 puntos
@@ -227,6 +228,24 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
     if (window.lucide) window.lucide.createIcons();
   };
   window.updateEditorModeUI = updateEditorModeUI;
+
+  // La lista oficial de editores vive en Firestore. Se lee al iniciar sesión y, si cambió, se refresca la interfaz.
+  const loadAuthorizedEditorsFromFirestore = async (user) => {
+    if (!user || !user.email || !isFirebaseReal() || !getDb()) return;
+    try {
+      const snap = await getDoc(doc(getDb(), "app_config", "authorized_editors"));
+      const remote = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : [];
+      const clean = remote.map((e) => String(e).toLowerCase().trim()).filter(Boolean);
+      const before = JSON.stringify(getAuthorizedEditors());
+      localStorage.setItem("voxdei_authorized_editors", JSON.stringify(clean));
+      if (before !== JSON.stringify(clean)) {
+        updateEditorModeUI(user);
+        if (typeof window.renderUserProfile === "function") window.renderUserProfile(user);
+      }
+    } catch (e) {
+      console.warn("No se pudo leer la lista de editores en Firestore:", e?.message || e);
+    }
+  };
 
   /* ==========================================================================
      2. WIZARD DEL EDITOR DE CANCIONES, BOTTOM SHEET Y SELECTOR
@@ -358,7 +377,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
 
   const openSongEditorModal = (songData = null) => {
     if (typeof window.isCurrentUserEditor === "function" && !window.isCurrentUserEditor()) {
-      showToast("Acceso exclusivo para el administrador (jhonbastidas2805@gmail.com).", "warning");
+      showToast("Acceso exclusivo para administradores.", "warning");
       return;
     }
     const modal = document.getElementById("songEditorModal");
@@ -1489,7 +1508,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
 
   document.getElementById("btnPublishSong")?.addEventListener("click", async () => {
     if (typeof window.isCurrentUserEditor === "function" && !window.isCurrentUserEditor()) {
-      showToast("Acceso exclusivo para el administrador (jhonbastidas2805@gmail.com).", "warning");
+      showToast("Acceso exclusivo para administradores.", "warning");
       return;
     }
     const title = document.getElementById("editorSongTitle")?.value.trim() || "";
@@ -1631,7 +1650,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
 
   document.getElementById("btnDeleteCurrentCloudSong")?.addEventListener("click", async () => {
     if (typeof window.isCurrentUserEditor === "function" && !window.isCurrentUserEditor()) {
-      showToast("Acceso exclusivo para el administrador (jhonbastidas2805@gmail.com).", "warning");
+      showToast("Acceso exclusivo para administradores.", "warning");
       return;
     }
     if (!currentEditingSongData) return;
@@ -1707,7 +1726,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
   const bottomSheet = document.getElementById("newSongBottomSheet");
   const openNewSongSheet = () => {
     if (typeof window.isCurrentUserEditor === "function" && !window.isCurrentUserEditor()) {
-      showToast("Acceso exclusivo para el administrador (jhonbastidas2805@gmail.com).", "warning");
+      showToast("Acceso exclusivo para administradores.", "warning");
       return;
     }
     if (bottomSheet) {
@@ -1956,7 +1975,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
 
   const openEditSongSelectorModal = () => {
     if (typeof window.isCurrentUserEditor === "function" && !window.isCurrentUserEditor()) {
-      showToast("Acceso exclusivo para el administrador (jhonbastidas2805@gmail.com).", "warning");
+      showToast("Acceso exclusivo para administradores.", "warning");
       return;
     }
     if (!editSongSelectModal) return;
@@ -2551,18 +2570,15 @@ import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.c
   function setupAdminAuthListeners() {
     if (window.AuthEngine && typeof window.AuthEngine.onAuthStateChanged === "function") {
       window.AuthEngine.onAuthStateChanged((user) => {
-        if (typeof updateEditorModeUI === "function") {
-          updateEditorModeUI(user);
-        }
+        updateEditorModeUI(user);
+        loadAuthorizedEditorsFromFirestore(user);
       });
     }
   }
 
   const runInitialAdminSync = () => {
     setupAdminAuthListeners();
-    if (typeof updateEditorModeUI === "function") {
-      updateEditorModeUI();
-    }
+    updateEditorModeUI();
   };
 
   if (document.readyState === "loading") {
