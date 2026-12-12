@@ -1,0 +1,2385 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="El Cancionero Oficial del Coro Juvenil Salesiano Vox Dei, ahora con cuentas de músico, sincronización en la nube y estadísticas comunitarias.">
+  <meta name="author" content="Coro Juvenil Salesiano Vox Dei">
+  <meta name="theme-color" content="#A51E17">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Cancionero Digital Vox Dei">
+  <meta property="og:description" content="El Cancionero Oficial del Coro Juvenil Salesiano Vox Dei, ahora con cuentas de músico, sincronización en la nube y estadísticas comunitarias.">
+  <meta property="og:type" content="website">
+  <title>Cancionero Digital Vox Dei</title>
+  <!-- PWA & Mobile Capabilities (Funciona Sin Internet) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vox Dei">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+    <link rel="apple-touch-icon" href="data:image/png;base64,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">
+        <!-- Preconnect para carga rápida de fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;800&family=Poppins:wght@400;600&family=Raleway:wght@700&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Principal.css?v=32.0">
+  <link rel="stylesheet" href="admin.css?v=32.0">
+  <!-- Librería para convertir HTML a Imagen -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
+  <!-- Librería para Arrastrar y Soltar (SortableJS) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" defer></script>
+</head>
+
+<body>
+
+  <!-- =========================================================
+       PANTALLA DE CARGA INICIAL (BIENVENIDA)
+  ========================================================== -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo-container">
+        <img src="Principal/LogoBlanco.png" alt="Vox Dei Logo" class="splash-logo" id="splashRoundLogo" data-light="Principal/Logo.png" data-dark="Principal/LogoBlanco.png">
+        <div class="splash-ripple"></div>
+      </div>
+      <div class="splash-brand">
+        <img src="Principal/VoxDeiBlanco.png" alt="Vox Dei" class="splash-brand-text" id="splashBrandText" data-light="Principal/VoxDei.png" data-dark="Principal/VoxDeiBlanco.png">
+        <span class="splash-subtitle">CANCIONERO DIGITAL</span>
+      </div>
+      <div class="splash-loader-bar">
+        <div class="splash-progress"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.updateLogos = function updateLogos() {
+      const isLight = document.body.classList.contains("light-mode");
+      document.querySelectorAll("img[data-light]").forEach(function(logo) {
+        const lightSrc = logo.getAttribute("data-light");
+        const darkSrc = logo.getAttribute("data-dark");
+        if (isLight && lightSrc) {
+          logo.setAttribute("src", lightSrc);
+        } else if (!isLight && darkSrc) {
+          logo.setAttribute("src", darkSrc);
+        }
+      });
+    };
+
+    (function() {
+      try {
+        // Limpieza de cachés antiguas: SOLO una vez por versión (antes se ejecutaba en cada carga
+        // y destruía el modo offline). Para forzar otra limpieza, cambia CACHE_RESET_VERSION.
+        var CACHE_RESET_VERSION = "31.0";
+        if (localStorage.getItem("voxdei_cache_reset") !== CACHE_RESET_VERSION) {
+          localStorage.setItem("voxdei_cache_reset", CACHE_RESET_VERSION);
+          if ('caches' in window) {
+            caches.keys().then(function(keys) {
+              keys.forEach(function(k) { caches.delete(k); });
+            }).catch(function() {});
+          }
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+              for (var r of regs) {
+                r.unregister().catch(function() {});
+              }
+            }).catch(function() {});
+          }
+        }
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light") {
+          document.body.classList.add("light-mode");
+        } else if (savedTheme === "dark") {
+          document.body.classList.remove("light-mode");
+        }
+        if (typeof window.updateLogos === "function") {
+          window.updateLogos();
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+          if (typeof window.updateLogos === "function") {
+            window.updateLogos();
+          }
+        });
+      } catch (e) {
+      }
+    })();
+  </script>
+
+  <!-- =========================================================
+       1. ENCABEZADO PRINCIPAL (BARRA SUPERIOR)
+       - Desglose de elementos:
+         * Zona izquierda: Botón de menú lateral (☰) y Logotipo principal "Vox Dei"
+         * Zona derecha: Botón de Índice de cantos, Botón de Mi Repertorio y Menú desplegable de Perfil / Ajustes
+  ========================================================== -->
+  <header class="topbar">
+    <div class="top-left">
+      <!-- Botón de menú lateral y logotipo principal -->
+      <button type="button" id="menuBtn" class="icon-btn menu-btn" aria-label="Abrir menú" title="Menú">☰</button>
+      <div class="logo-left logo-header" id="headerBrandLogo" title="Inicio Cancionero Vox Dei">
+        <img src="Principal/Logocompletoblanco.png" alt="Vox Dei" class="logo header-main-logo" data-light="Principal/Logocompleto.png" data-dark="Principal/Logocompletoblanco.png">
+      </div>
+    </div>
+
+    <div class="top-right">
+      <!-- 1. Botón Inicio -->
+      <button type="button" id="headerHomeBtn" class="header-repertorio-btn" aria-label="Inicio" title="Inicio">
+        <i data-lucide="home" class="header-rep-icon"></i>
+        <span class="header-rep-text">Inicio</span>
+      </button>
+
+      <!-- 2. Botón Mi Repertorio -->
+      <button type="button" id="headerRepertorioBtn" class="header-repertorio-btn" aria-label="Mi repertorio" title="Mi repertorio">
+        <i data-lucide="list-music" class="header-rep-icon"></i>
+        <span class="header-rep-text">Mi repertorio</span>
+      </button>
+
+      <!-- 3. Botón Índice General de Cantos -->
+      <button type="button" id="headerIndiceBtn" class="header-repertorio-btn" aria-label="Índice de cantos" title="Índice de cantos">
+        <i data-lucide="book-open" class="header-rep-icon"></i>
+        <span class="header-rep-text">Índice</span>
+      </button>
+
+      <!-- 4. Botón de Perfil de Usuario con foto y menú desplegable -->
+      <div class="profile-dropdown-wrapper">
+        <button type="button" id="topbarAuthBtn" class="topbar-profile-trigger" aria-label="Mi Perfil y Configuración" title="Mi Perfil / Configuración" aria-expanded="false" aria-haspopup="true">
+          <div class="profile-avatar-circle">
+            <div id="topbarUserLoggedOut" class="topbar-user-logged-out">
+              <img src="Principal/usuario.png" alt="Usuario" class="topbar-user-default-img">
+            </div>
+            <div id="topbarUserLoggedIn" class="topbar-user-logged-in" style="display: none;">
+              <img id="topbarUserAvatarImg" class="topbar-user-avatar" src="" alt="Perfil" style="display: none;">
+              <span id="topbarUserInitials" class="topbar-user-initials">U</span>
+            </div>
+          </div>
+          <i data-lucide="chevron-down" class="profile-chevron-icon"></i>
+        </button>
+
+        <!-- Menú desplegable rápido de perfil y configuración -->
+        <div id="topbarProfileDropdown" class="topbar-profile-dropdown" style="display: none;" role="menu">
+          <div class="dropdown-user-header" id="dropdownUserHeader">
+            <span id="dropdownUserName" class="dropdown-user-name">Invitado</span>
+            <span id="dropdownUserEmail" class="dropdown-user-email">Sin sesión activa</span>
+          </div>
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-menu-list">
+            <button type="button" id="menuItemProfileView" class="dropdown-item-btn">
+              <i data-lucide="user"></i>
+              <span>Mi perfil</span>
+            </button>
+            <button type="button" id="menuItemThemeToggle" class="dropdown-item-btn">
+              <i data-lucide="sun-moon" id="menuThemeIcon"></i>
+              <span id="menuThemeText">Cambiar tema</span>
+            </button>
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-auth-section">
+            <button type="button" id="dropdownLoginBtn" class="dropdown-item-btn dropdown-login-btn">
+              <i data-lucide="log-in"></i>
+              <span>Iniciar sesión</span>
+            </button>
+            <button type="button" id="dropdownLogoutBtn" class="dropdown-item-btn dropdown-logout-btn" style="display: none;">
+              <i data-lucide="log-out"></i>
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. VISTA PRINCIPAL (INICIO - CATÁLOGO DE CANTOS)
+       - Desglose de elementos:
+         * 2.1. Portada principal (Hero banner con imagen del Santuario, título institucional y lema)
+         * 2.2. Barra de búsqueda en vivo y botón de filtros (Título, Autor, Letra)
+         * 2.3. Carrusel deslizable de categorías litúrgicas (Todos, Entrada, Penitencial...)
+         * 2.4. Barra de opciones de canciones ("Ordenar por" más recientes, A-Z, autor)
+         * 2.5. Contenedor principal de canciones (Carga dinámica de cantos)
+         * 2.6. Paginación de canciones
+         * 2.7. Botón flotante rojo (+) para agregar cantos (Exclusivo Administrador)
+  ========================================================== -->
+  <div id="view-home" class="page-view">
+    <!-- 2.1. Portada Principal (Hero Banner) -->
+    <section id="homeHero" class="hero hero-compact-banner">
+      <div class="hero-card hero-card-modern">
+        <img src="Principal/Santuario.png" alt="Santuario María Auxiliadora" id="homeHeroImg" class="hero-img" loading="eager" fetchpriority="high">
+        <div class="hero-content-row">
+          <div class="hero-left-branding">
+            <div class="hero-brand-text">
+              <h1 class="hero-main-title">CANCIONERO <span class="highlight-red">DIGITAL</span></h1>
+              <p class="hero-sub-title">Coro Juvenil Salesiano Vox Dei</p>
+              <div class="hero-red-line"></div>
+            </div>
+          </div>
+          <div class="hero-right-quote">
+            <div class="hero-quote-text-wrap">
+              <p class="hero-scripture-quote" id="homeHeroQuote">“La música también<br>es una forma de orar”</p>
+            </div>
+          </div>
+        </div>
+        <!-- Botón flotante para editar portada de Inicio (exclusivo Administrador) -->
+        <button type="button" id="btnEditHomeCover" class="btn-hero-cover-edit" style="display: none;" title="Editar foto de portada y frase" aria-label="Editar foto de portada y frase">
+          <i data-lucide="camera"></i>
+          <span>Editar portada</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Barra de Búsqueda y Botón Filtros Separados (Exacto a Image 1) -->
+    <div class="search-and-filter-wrapper">
+      <section class="search-bar">
+        <i data-lucide="search" class="search-icon-svg"></i>
+        <input type="text" id="searchInput" placeholder="Buscar canción..." autocomplete="off">
+        <button type="button" class="btn-clear-search-input" id="btnClearSearchInput" style="display: none;" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+          <i data-lucide="x"></i>
+        </button>
+      </section>
+      <button type="button" class="search-filter-box-btn search-filter-toggle-btn" id="toggleSearchFilters" title="Filtros de búsqueda" aria-label="Filtros de búsqueda">
+        <svg class="filter-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span class="filter-box-text">Filtros</span>
+        <svg class="filter-box-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="search-filters-container">
+      <span class="search-filters-label">Buscar por:</span>
+      <div class="search-filters-group">
+        <button type="button" class="search-filter-btn active" data-filter="title">
+          <i data-lucide="music" class="btn-icon"></i>
+          Título
+        </button>
+        <button type="button" class="search-filter-btn" data-filter="author">
+          <i data-lucide="user" class="btn-icon"></i>
+          Autor
+        </button>
+        <button type="button" class="search-filter-btn" data-filter="lyrics">
+          <i data-lucide="file-text" class="btn-icon"></i>
+          Letra
+        </button>
+      </div>
+    </div>
+
+    <div class="categories-wrapper">
+      <button type="button" class="cat-arrow left" id="catLeftBtn" title="Anterior categoría" aria-label="Anterior categoría">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <section class="search-categories" id="catScroll">
+        <button type="button" class="category-btn active" data-category="todos">Todos</button>
+        <button type="button" class="category-btn" data-category="Entrada">Entrada</button>
+        <button type="button" class="category-btn" data-category="Penitencial">Penitencial</button>
+        <button type="button" class="category-btn" data-category="Gloria">Gloria</button>
+        <button type="button" class="category-btn" data-category="Aclamacion">Aclamación</button>
+        <button type="button" class="category-btn" data-category="Ofertorio">Ofertorio</button>
+        <button type="button" class="category-btn" data-category="Santo">Santo</button>
+        <button type="button" class="category-btn" data-category="PadreNuestro">Padre Nuestro</button>
+        <button type="button" class="category-btn" data-category="Cordero">Cordero</button>
+        <button type="button" class="category-btn" data-category="Comunión">Comunión</button>
+        <button type="button" class="category-btn" data-category="AdoracionMeditacion">Meditación y Adoración</button>
+        <button type="button" class="category-btn" data-category="EnvioSalida">Salida y Envío</button>
+        <button type="button" class="category-btn" data-category="Marianos">Marianos</button>
+        <button type="button" class="category-btn" data-category="Salesianos">Salesianos</button>
+        <button type="button" class="category-btn" data-category="Cuaresma">Cuaresma</button>
+        <button type="button" class="category-btn" data-category="Pascua">Pascua</button>
+        <button type="button" class="category-btn" data-category="EspirituSanto">Espíritu Santo</button>
+        <button type="button" class="category-btn" data-category="Adviento">Adviento y Navidad</button>
+        <button type="button" class="category-btn" data-category="HimnosSalmos">Himnos y Salmos</button>
+        <button type="button" class="category-btn" data-category="Contemporáneo">Contemporáneo</button>
+      </section>
+      <button type="button" class="cat-arrow right" id="catRightBtn" title="Siguiente categoría" aria-label="Siguiente categoría">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+
+    <!-- Barra de opciones de canciones: Ordenar por -->
+    <div class="songs-section-header" id="songsSectionHeader">
+      <div class="songs-header-right">
+        <span class="sort-by-label">Ordenar por:</span>
+        <div class="sort-select-wrapper">
+          <select id="sortSongsSelect" class="sort-select" title="Ordenar canciones" autocomplete="off">
+            <option value="recent" selected>Más recientes</option>
+            <option value="alpha-asc">A-Z</option>
+            <option value="alpha-desc">Z-A</option>
+            <option value="author">Autor</option>
+          </select>
+          <i data-lucide="chevron-down" class="sort-select-chevron"></i>
+        </div>
+      </div>
+    </div>
+
+    <main class="content songs-list-table" id="songsContainer">
+      <!-- Carga dinámica de canciones -->
+    </main>
+    <div id="pagination" class="pagination"></div>
+
+    <!-- Botón Flotante Redondo Rojo con icono + para Agregar Canción (Exclusivo Administrador) -->
+    <button type="button" id="btnFloatingAddSong" class="fab-add-song" title="Agregar canción (Admin)" aria-label="Agregar canción" style="display: none;">
+      <i data-lucide="plus"></i>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       3. VISTA DE MI REPERTORIO
+       - Desglose de elementos:
+         * 3.1. Portada de repertorio (Hero banner con imagen, título y lema institucional)
+         * 3.2. Pestañas de navegación (Repertorio Activo / Repertorios Guardados)
+         * 3.3. Barra de acciones rápidas (Guardar, Compartir por enlace/código, Agregar cantos, Limpiar)
+         * 3.4. Lista interactiva de cantos en el repertorio activo (con arrastrar y soltar)
+         * 3.5. Vista de repertorios guardados en memoria
+  ========================================================== -->
+  <div id="view-repertorio" class="page-view" style="display:none;">
+    <!-- 3.1. Portada de Repertorio (Hero Banner) -->
+    <section id="repertorioHero" class="hero hero-compact-banner">
+      <div class="hero-card hero-card-modern">
+        <img src="Principal/Santisimo.png" alt="Repertorio Santísimo Vox Dei" id="repertorioHeroImg" class="hero-img" loading="lazy">
+        <div class="hero-content-row">
+          <div class="hero-left-branding">
+            <div class="hero-brand-text">
+              <h1 class="hero-main-title">REPERTORIO <span class="highlight-red">DIGITAL</span></h1>
+              <p class="hero-sub-title">Organiza y prepara tus cantos para la celebración</p>
+              <div class="hero-red-line"></div>
+            </div>
+          </div>
+          <div class="hero-right-quote">
+            <div class="hero-quote-text-wrap">
+              <p class="hero-scripture-quote" id="repertorioHeroQuote">“Cantar es orar<br>dos veces”</p>
+            </div>
+          </div>
+        </div>
+        <!-- Botón flotante para editar portada de Repertorio (exclusivo Administrador) -->
+        <button type="button" id="btnEditRepCover" class="btn-hero-cover-edit" style="display: none;" title="Editar foto de portada y frase" aria-label="Editar foto de portada y frase">
+          <i data-lucide="camera"></i>
+          <span>Editar portada</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Pestañas de Navegación del Repertorio (Píldoras Segmentadas) -->
+    <div class="repertorio-tabs-wrapper">
+      <div class="repertorio-tabs">
+        <button type="button" id="tabRepertorioActivo" class="repertorio-tab-btn active">
+          <i data-lucide="music-4"></i>
+          <span>Activo</span>
+        </button>
+        <button type="button" id="tabRepertoriosGuardados" class="repertorio-tab-btn">
+          <i data-lucide="folder-heart"></i>
+          <span>Guardados</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenedor del Repertorio Activo -->
+    <div id="section-repertorio-activo" class="repertorio-section-content">
+      <main class="content repertorio-main-content">
+        <!-- Buscador de repertorio -->
+        <div class="search-and-filter-wrapper repertorio-search-wrapper">
+          <section class="search-bar">
+            <i data-lucide="search" class="search-icon-svg"></i>
+            <input type="text" id="searchRepertorioInput" placeholder="Buscar en mi repertorio...">
+            <button type="button" class="btn-clear-search-input" id="btnClearSearchRepInput" style="display: none;" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+              <i data-lucide="x"></i>
+            </button>
+          </section>
+        </div>
+
+        <div class="actions-bar repertorio-actions-bar">
+          <div class="repertorio-counter-wrap">
+            <i data-lucide="music-2" class="repertorio-counter-icon"></i>
+            <span id="contador-canciones" class="counter-text">0 canciones elegidas</span>
+          </div>
+          <div class="repertorio-actions-group">
+            <button type="button" id="btnGuardarRepertorio" class="btn-rep-action btn-rep-save" title="Guardar lista de cantos" onclick="window.abrirGuardarRepertorio && window.abrirGuardarRepertorio()">
+              <i data-lucide="save"></i>
+              <span class="text">Guardar</span>
+            </button>
+            <button type="button" id="btnCompartirRepertorioActivo" class="btn-rep-action btn-rep-share" title="Compartir este repertorio por enlace" onclick="window.compartirRepertorioActivo && window.compartirRepertorioActivo()">
+              <i data-lucide="share-2"></i>
+              <span class="text">Compartir</span>
+            </button>
+            <button type="button" id="btnLimpiarRepertorio" class="btn-rep-action btn-rep-clear" title="Limpiar lista de cantos" onclick="window.limpiarRepertorio && window.limpiarRepertorio()">
+              <i data-lucide="trash-2"></i>
+              <span class="text">Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="repertorio-list" class="songs-list-table repertorio-songs-table"></div>
+
+        <div id="empty-message" class="repertorio-empty-state" style="display: none;">
+          <div class="empty-state-icon-box">
+            <i data-lucide="music-2"></i>
+          </div>
+          <h3 class="empty-state-title">Tu repertorio está vacío</h3>
+          <p class="empty-state-desc">Explora el cancionero y presiona el botón <strong>+</strong> para armar tu lista de cantos para la misa o ensayo.</p>
+          <button type="button" class="btn-explore-catalog" onclick="switchView('home')">
+            <i data-lucide="compass"></i>
+            <span>Explorar canciones</span>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Contenedor de Repertorios Guardados -->
+    <div id="section-repertorios-guardados" class="repertorio-section-content" style="display: none;">
+      <main class="content">
+        <div id="saved-repertorios-main">
+          <div class="saved-reps-search-container">
+            <div class="saved-reps-search-bar">
+              <i data-lucide="search" class="saved-reps-search-icon"></i>
+              <input type="text" id="searchSavedRepertoriosInput" placeholder="Buscar repertorio..." autocomplete="off">
+              <button type="button" id="btnClearSavedRepSearch" class="btn-clear-saved-rep-search" style="display: none;" title="Limpiar búsqueda">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+          <div id="saved-repertorios-list" class="saved-repertorios-list">
+            <!-- Carga dinámica de tarjetas de celebraciones -->
+          </div>
+        </div>
+        
+        <!-- Detalle de un repertorio guardado -->
+        <div id="saved-repertorio-detail" class="saved-repertorio-detail-section" style="display: none;">
+          <div class="saved-repertorio-detail-header">
+            <div class="saved-rep-detail-top-bar">
+              <button type="button" id="btnVolverRepertorios" class="btn-back-repertorio" title="Volver a mis repertorios">
+                <i data-lucide="arrow-left"></i>
+                <span>Volver a mis repertorios</span>
+              </button>
+            </div>
+
+            <!-- Tarjeta Cabecera del Repertorio Detallado (Exacto a la imagen) -->
+            <div class="saved-rep-detail-hero-card">
+              <div class="saved-rep-detail-main-info">
+                <div class="saved-rep-info-col saved-rep-detail-info-col">
+                  <div class="saved-rep-detail-title-row">
+                    <h2 id="saved-repertorio-detail-title" class="saved-repertorio-name saved-repertorio-name-detail">Misa Don Bosco</h2>
+                    <input type="text" id="inputEditSavedRepTitle" class="saved-rep-title-edit-input" style="display: none;" placeholder="Nombre del repertorio">
+                  </div>
+                  <div class="saved-rep-detail-meta-row">
+                    <div class="saved-rep-meta-line count-line">
+                      <i data-lucide="music-2"></i>
+                      <span id="saved-repertorio-detail-count">0 canciones</span>
+                    </div>
+                    <div class="saved-rep-meta-line date-line">
+                      <i data-lucide="calendar"></i>
+                      <span id="saved-repertorio-detail-date">--</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fila de acciones derecha: Botón Editar y Menú 3 puntos -->
+              <div class="saved-rep-detail-actions-cluster">
+                <button type="button" id="btnRenameSavedRepertorio" class="btn-rep-detail-action btn-edit-saved-rep-primary" title="Editar canciones y nombre">
+                  <i data-lucide="edit-3"></i>
+                  <span id="btnRenameSavedRepText" class="btn-edit-text-label">Editar</span>
+                </button>
+                <div class="saved-rep-detail-more-wrapper">
+                  <button type="button" id="btnSavedRepDetailMore" class="btn-saved-rep-detail-more" title="Más opciones" aria-label="Más opciones">
+                    <i data-lucide="more-vertical"></i>
+                  </button>
+                  <div id="savedRepDetailMoreDropdown" class="saved-rep-options-dropdown saved-rep-detail-dropdown" style="display: none;">
+                    <button type="button" id="btnCompartirRepertorio" class="saved-rep-dropdown-item opt-share">
+                      <i data-lucide="share-2"></i>
+                      <span>Compartir</span>
+                    </button>
+                    <button type="button" id="btnDeleteCurrentSavedRepertorio" class="saved-rep-dropdown-item opt-delete danger">
+                      <i data-lucide="trash-2"></i>
+                      <span>Eliminar</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contenedor de canciones en tabla idéntica a la pantalla principal y activo -->
+          <div id="saved-repertorio-detail-list" class="songs-list-table saved-repertorio-songs-table">
+            <!-- Carga dinámica de los cantos -->
+          </div>
+
+          <!-- Botón "Agregar canciones" (Solo visible en MODO EDICIÓN) -->
+          <div id="savedRepAddActionWrapper" class="saved-rep-add-action-wrapper" style="display: none;">
+            <div id="cardTriggerAddSongs" class="saved-rep-add-trigger-card" role="button" tabindex="0">
+              <div class="saved-rep-add-trigger-left">
+                <div class="saved-rep-add-plus-circle">
+                  <i data-lucide="plus"></i>
+                </div>
+                <div class="saved-rep-add-trigger-text">
+                  <span class="saved-rep-add-main-title">Agregar canciones</span>
+                  <span class="saved-rep-add-sub-title">Busca canciones del cancionero para añadir a este repertorio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. VISTA DEL ÍNDICE GENERAL DE CANTOS
+       - Desglose de elementos:
+         * 4.1. Portada del índice (Hero banner con imagen y contador total de cantos)
+         * 4.2. Buscador en tiempo real del índice
+         * 4.3. Selector de modos de ordenamiento (Ritos litúrgicos / Alfabético)
+         * 4.4. Riel selector de letras A-Z (Modo alfabético)
+         * 4.5. Contenedor dinámico de cantos (Listado directo o acordeón litúrgico)
+  ========================================================== -->
+  <div id="view-indice" class="page-view" style="display:none;">
+    
+    <!-- 4.1. Portada del Índice (Hero Banner) -->
+    <section id="indiceHero" class="hero hero-compact-banner">
+      <div class="hero-card hero-card-modern">
+        <img src="Principal/Santuario.png" alt="Directorio General del Cancionero Litúrgico" id="indiceHeroImg" class="hero-img" loading="lazy">
+        <div class="hero-content-row">
+          <div class="hero-left-branding">
+            <div class="hero-brand-text">
+              <h1 class="hero-main-title">ÍNDICE DE <span class="highlight-red">CANTOS</span></h1>
+              <p class="hero-sub-title" id="indiceHeroSubheading">Directorio General del Cancionero Litúrgico</p>
+              <div class="hero-red-line"></div>
+            </div>
+          </div>
+          <div class="hero-right-quote">
+            <div class="hero-quote-text-wrap">
+              <p class="hero-scripture-quote" id="indiceHeroQuote">“Alaben al Señor con alegría”</p>
+            </div>
+          </div>
+        </div>
+        <!-- Botón flotante para editar portada de Índice (exclusivo Administrador) -->
+        <button type="button" id="btnEditIndiceCover" class="btn-hero-cover-edit" style="display: none;" title="Editar foto de portada y frase" aria-label="Editar foto de portada y frase">
+          <i data-lucide="camera"></i>
+          <span>Editar portada</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="content indice-main-content">
+      <!-- Buscador en tiempo real del Índice -->
+      <div class="search-and-filter-wrapper indice-search-wrapper">
+        <section class="search-bar">
+          <i data-lucide="search" class="search-icon-svg"></i>
+          <input type="text" id="searchIndiceInput" placeholder="Buscar por título, autor o letra..." autocomplete="off">
+          <button type="button" class="btn-clear-search-input" id="btnClearSearchIndiceInput" style="display: none;" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+            <i data-lucide="x"></i>
+          </button>
+        </section>
+      </div>
+
+      <!-- Selector de Modos de Ordenamiento (Píldoras Segmentadas) -->
+      <div class="indice-modes-wrapper">
+        <div class="indice-modes-bar" role="tablist">
+          <span class="indice-sort-label">Ordenar por:</span>
+          <button type="button" class="indice-mode-btn active" data-mode="ritos" role="tab" aria-selected="true">
+            <i data-lucide="book-marked"></i>
+            <span>Ritos litúrgicos</span>
+          </button>
+          <button type="button" class="indice-mode-btn" data-mode="alfabetico" role="tab" aria-selected="false">
+            <i data-lucide="arrow-down-a-z"></i>
+            <span>Alfabético</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector Rápido de Letras A-Z (Solo visible en modo Alfabético) -->
+      <div id="indiceSubControls" class="indice-sub-controls" style="display: none;">
+        <div class="indice-alphabet-rail-wrapper">
+          <div id="indiceLetterRail" class="indice-letter-rail">
+            <!-- Botones de letras dinámicos -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista dinámica de bloques interactivos tipo acordeón -->
+      <div id="indiceListContainer" class="indice-list-container">
+        <!-- Carga dinámica interactiva vía JavaScript -->
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       5. VISTA DE MI PERFIL Y AJUSTES
+       - Desglose de elementos:
+         * 5.1. Ficha del usuario (Avatar, nombre, correo y estadísticas comunitarias)
+         * 5.2. Panel de administración y control de editores (Exclusivo Administrador)
+         * 5.3. Ajustes de la cuenta y opciones de cierre de sesión
+  ========================================================== -->
+  <div id="view-profile" class="page-view spotify-profile-view" style="display:none;">
+    
+    <!-- ESTADO LOGGED IN: SPOTIFY ARTIST STAGE (UNA SOLA COLUMNA) -->
+    <div id="authLoggedInContent" style="display: none;" class="spotify-container">
+      <main class="content spotify-main-content">
+
+        <!-- VISTA PRINCIPAL (UNA SOLA COLUMNA) -->
+        <div id="profileCardOverview" class="spotify-stack">
+
+          <!-- ================= 1. CABECERA DE ESCENARIO (HERO) ================= -->
+          <div class="spotify-hero">
+            <div class="spotify-hero-body">
+              
+              <!-- Avatar del Músico con botón de Lápiz exclusivo para móvil -->
+              <div class="spotify-avatar-wrap">
+                <div id="profileAvatarCircle" class="spotify-avatar">
+                  <img id="profileAvatarImg" src="" style="display: none;" alt="Foto de perfil">
+                  <span id="profileAvatarInitials">U</span>
+                </div>
+                <button type="button" id="btnEditProfileMobile" class="spotify-avatar-badge" title="Editar Perfil" aria-label="Editar Perfil">
+                  <i data-lucide="pencil"></i>
+                </button>
+              </div>
+
+              <!-- Información Principal del Músico -->
+              <div class="spotify-hero-info">
+                <div id="profileRoleLine" class="spotify-role-line">
+                  <span id="profileRoleBadge">Músico</span>
+                  <span id="profileVerifiedBadge" class="verified-badge" title="Verificado Oficial">
+                    <i data-lucide="badge-check"></i>
+                  </span>
+                </div>
+
+                <h1 id="profileGreeting" class="spotify-name">¡HOLA!</h1>
+
+                <div class="spotify-meta-line">
+                  <span id="profileSubRoleGroup">Coro Juvenil Salesiano Vox Dei</span>
+                  <span class="spotify-sep">•</span>
+                  <span id="profileUserEmail">Sin correo</span>
+                </div>
+
+                <!-- Métricas de actividad -->
+                <div class="spotify-stats-line">
+                  <span><strong id="profileActiveRepSongsCount">0</strong> cantos en repertorio activo</span>
+                  <span class="spotify-sep">•</span>
+                  <span><strong id="profileSavedRepsCount">0</strong> repertorios guardados</span>
+                </div>
+              </div>
+
+              <!-- Botón Editar Perfil en PC (a la derecha de la franja) -->
+              <div class="spotify-hero-action">
+                <button type="button" id="btnEditProfile" class="btn-spotify-outline btn-edit-profile-hero" title="Editar información personal" aria-label="Editar información personal">
+                  <i data-lucide="pencil"></i>
+                  <span>Editar Perfil</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ================= 2. BARRA DE ACCIONES (SIN FONDO, SEPARADA) ================= -->
+          <div class="spotify-actions-standalone">
+            <div id="profileAdminPanel" class="spotify-actions-bar" style="display: none;">
+              <button type="button" id="btnAdminCreateSong" class="btn-spotify-solid" title="Crear Canción" aria-label="Crear Canción">
+                <i data-lucide="plus"></i>
+                <span class="btn-text-full">Crear Nueva Canción</span>
+                <span class="btn-text-mobile">Crear canción</span>
+              </button>
+              <button type="button" id="btnAdminCustomHeaders" class="btn-spotify-outline" title="Personalizar Portadas" aria-label="Personalizar Portadas">
+                <i data-lucide="palette"></i>
+                <span class="btn-text-full">Portadas y Frases</span>
+                <span class="btn-text-mobile">Portadas</span>
+              </button>
+              <button type="button" id="btnToggleEditorMode" class="btn-spotify-toggle btn-toggle-editor-mode mode-editor-on" title="Cambiar modo de pantalla" aria-label="Cambiar modo de pantalla">
+                <i data-lucide="pen-tool" id="iconEditorMode"></i>
+                <span id="textEditorMode" class="btn-text-full">Modo Editor (Activo)</span>
+                <span id="textEditorModeMobile" class="btn-text-mobile">Modo Editor</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ================= 2. FICHA / CREDENCIAL DEL MÚSICO ================= -->
+          <section class="spotify-section">
+            <h2 class="spotify-section-heading">Información del Músico</h2>
+            
+            <div class="spotify-data-list">
+              <div class="spotify-data-row">
+                <span class="spotify-data-label"><i data-lucide="church"></i> Parroquia</span>
+                <span id="profileParishVal" class="spotify-data-value">San Juan Bosco</span>
+              </div>
+
+              <div class="spotify-data-row">
+                <span class="spotify-data-label"><i data-lucide="users"></i> Ministerio / Coro</span>
+                <span id="profileGroupVal" class="spotify-data-value">Coro Juvenil Vox Dei</span>
+              </div>
+
+              <div class="spotify-data-row">
+                <span class="spotify-data-label"><i data-lucide="phone"></i> Teléfono / Celular</span>
+                <span id="profilePhoneVal" class="spotify-data-value">Sin especificar</span>
+              </div>
+
+              <div class="spotify-data-row">
+                <span class="spotify-data-label"><i data-lucide="map-pin"></i> Ciudad / Ubicación</span>
+                <span id="profileCityVal" class="spotify-data-value">Lima, Perú</span>
+              </div>
+
+              <div class="spotify-data-row">
+                <span class="spotify-data-label"><i data-lucide="calendar"></i> Fecha de Nacimiento</span>
+                <span id="profileDobVal" class="spotify-data-value">Sin especificar</span>
+              </div>
+
+              <div class="spotify-data-row">
+                <span class="spotify-data-label"><i data-lucide="mail"></i> Correo Registrado</span>
+                <span id="profileEmailVal" class="spotify-data-value">Sin correo</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= 3. AJUSTES Y CUENTA ================= -->
+          <section class="spotify-section">
+            <h2 class="spotify-section-heading">Cuenta y Preferencias</h2>
+
+            <div class="spotify-menu-list">
+              <button type="button" id="btnProfileEditCovers" class="spotify-menu-item admin-only-setting-item" style="display: none;">
+                <div class="spotify-menu-left">
+                  <i data-lucide="palette"></i>
+                  <span>Personalizar Portadas y Frases Litúrgicas</span>
+                </div>
+                <i data-lucide="chevron-right" class="spotify-chevron"></i>
+              </button>
+
+              <button type="button" id="btnProfileChangePass" class="spotify-menu-item">
+                <div class="spotify-menu-left">
+                  <i data-lucide="key"></i>
+                  <span>Cambiar Contraseña</span>
+                </div>
+                <i data-lucide="chevron-right" class="spotify-chevron"></i>
+              </button>
+
+              <button type="button" id="btnProfileTheme" class="spotify-menu-item">
+                <div class="spotify-menu-left">
+                  <i data-lucide="sun-moon"></i>
+                  <span>Tema (Claro / Oscuro)</span>
+                </div>
+                <i data-lucide="chevron-right" class="spotify-chevron"></i>
+              </button>
+
+              <button type="button" id="btnLogout" class="spotify-menu-item spotify-menu-danger">
+                <div class="spotify-menu-left">
+                  <i data-lucide="log-out"></i>
+                  <span>Cerrar Sesión</span>
+                </div>
+                <i data-lucide="chevron-right" class="spotify-chevron"></i>
+              </button>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- FORMULARIO DE EDICIÓN DEL PERFIL -->
+        <div id="profileCardEditor" style="display: none;" class="profile-info-section">
+          <div class="section-title-bar" style="margin-bottom: 20px;">
+            <h3 class="section-title"><i data-lucide="edit-3"></i> Editar Información Personal</h3>
+          </div>
+
+          <form id="editProfileForm" onsubmit="return false;" class="profile-edit-form">
+            <!-- Selector de Foto de Perfil -->
+            <div class="auth-field-group full-width" style="margin-bottom: 24px;">
+              <label class="auth-field-label">Foto de Perfil</label>
+              <div class="profile-photo-upload-row">
+                <div class="profile-photo-preview-wrapper">
+                  <img id="editProfilePhotoPreview" src="" alt="Vista previa" style="display:none;" class="profile-preview-thumb">
+                  <div id="editProfilePhotoInitials" class="profile-preview-initials">U</div>
+                </div>
+                <div class="profile-photo-upload-controls">
+                  <label for="editProfilePhotoFile" class="btn-upload-photo-label">
+                    <i data-lucide="camera" style="width: 16px; height: 16px;"></i>
+                    <span>Subir foto</span>
+                  </label>
+                  <input type="file" id="editProfilePhotoFile" accept="image/*" style="display: none;">
+                  <button type="button" id="btnRemoveProfilePhoto" class="btn-remove-photo-label" style="display: none;">
+                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                    <span>Quitar foto</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-two-cols">
+              <div class="auth-field-group">
+                <label for="editProfileName" class="auth-field-label">Nombre Completo</label>
+                <input type="text" id="editProfileName" class="auth-field-input" placeholder="Ingresa tu nombre y apellido">
+              </div>
+
+              <div class="auth-field-group">
+                <label for="editProfilePhone" class="auth-field-label">Teléfono / Celular</label>
+                <input type="tel" id="editProfilePhone" class="auth-field-input" placeholder="Tu número de teléfono">
+              </div>
+
+              <div class="auth-field-group">
+                <label for="editProfileParish" class="auth-field-label">Parroquia</label>
+                <input type="text" id="editProfileParish" class="auth-field-input" placeholder="Nombre de tu parroquia">
+              </div>
+
+              <div class="auth-field-group">
+                <label for="editProfileGroup" class="auth-field-label">Grupo / Coro / Ministerio</label>
+                <input type="text" id="editProfileGroup" class="auth-field-input" placeholder="Nombre de tu coro o ministerio">
+              </div>
+
+              <div class="auth-field-group">
+                <label for="editProfileRole" class="auth-field-label">Rol / Voz Principal</label>
+                <select id="editProfileRole" class="auth-field-input auth-select">
+                  <option value="Director de Coro">Director de Coro</option>
+                  <option value="Coordinador de Coro">Coordinador de Coro</option>
+                  <option value="Corista">Corista</option>
+                  <option value="Cantante / Solista">Cantante / Solista</option>
+                  <option value="Guitarrista">Guitarrista</option>
+                  <option value="Baterista / Percusionista">Baterista / Percusionista</option>
+                  <option value="Tecladista / Pianista">Tecladista / Pianista</option>
+                  <option value="Bajista">Bajista</option>
+                  <option value="Soprano">Soprano</option>
+                  <option value="Alto">Alto</option>
+                  <option value="Tenor">Tenor</option>
+                  <option value="Bajo (Voz)">Bajo (Voz)</option>
+                  <option value="Músico">Músico</option>
+                </select>
+              </div>
+
+              <div class="auth-field-group">
+                <label for="editProfileCity" class="auth-field-label">Ciudad / Ubicación</label>
+                <input type="text" id="editProfileCity" class="auth-field-input" placeholder="Tu ciudad o país">
+              </div>
+
+              <div class="auth-field-group">
+                <label for="editProfileDob" class="auth-field-label">Fecha de Nacimiento</label>
+                <input type="text" id="editProfileDob" class="auth-field-input" placeholder="Ej. 15 de Enero de 2000">
+              </div>
+            </div>
+
+            <div class="profile-editor-buttons">
+              <button id="btnSaveProfile" type="button" class="btn-primary-auth">
+                <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                <span>Guardar Cambios</span>
+              </button>
+              <button id="btnCancelEditProfile" type="button" class="btn-cancel-profile">
+                <span>Cancelar</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ESTADO LOGGED OUT: TARJETA DE BIENVENIDA Y BOTÓN DE INICIO DE SESIÓN -->
+    <div id="authLoggedOutContent" class="profile-logged-out-wrapper">
+      <main class="content profile-content-container">
+        <div class="auth-welcome-hero-card">
+          <div class="auth-logo-center" style="margin-bottom: 12px;">
+            <img src="Principal/Logocompletoblanco.png" class="logo auth-brand-logo" data-light="Principal/Logocompleto.png" data-dark="Principal/Logocompletoblanco.png" alt="Vox Dei Logo" style="max-height: 56px;">
+          </div>
+          <h2 class="auth-panel-title">Bienvenido a Vox Dei Cloud</h2>
+          <p class="auth-panel-sub" style="max-width: 440px; margin: 0 auto 24px;">Sincroniza tus cantos, esquemas de misa y tonos preferidos en la nube para acceder desde cualquier dispositivo.</p>
+          <button type="button" id="btnTriggerAuthModal" class="btn-primary-auth" style="max-width: 280px; margin: 0 auto;">
+            <i data-lucide="user-check" style="width: 18px; height: 18px;"></i>
+            <span>Iniciar Sesión / Crear Cuenta</span>
+          </button>
+          <div class="auth-quote-footer" style="margin-top: 28px;">
+            <p class="quote-text">"El que canta bien, ora dos veces." — <span class="quote-author">San Agustín</span></p>
+            <span id="communityStatsLabel" class="community-stats-text">Comunidad: Cargando datos...</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       6. MENÚ LATERAL DESPLEGABLE (BARRA DE NAVEGACIÓN RÁPIDA)
+       - Desglose de elementos:
+         * Cabecera con logotipo y botón para cerrar (✕)
+         * Lista de navegación (Inicio, Índice, Mi repertorio, Perfil, Configuración)
+         * Opciones rápidas (Ocultar acordes, Alternar modo claro/oscuro)
+         * Acciones inferiores (Nueva canción administrador, Mensaje/Sugerencias, Instalar App PWA)
+  ========================================================== -->
+  <aside id="sidebar" class="sidebar" aria-hidden="true">
+    <div class="sidebar-header-row">
+      <div class="sidebar-brand-mini">
+        <img src="Principal/VoxDeiBlanco.png" alt="Vox Dei" class="sidebar-logo-img" data-light="Principal/VoxDei.png" data-dark="Principal/VoxDeiBlanco.png">
+      </div>
+      <button type="button" id="sidebarClose" class="sidebar-close" aria-label="Cerrar menú"><i data-lucide="x"></i></button>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="#" id="nav-inicio" class="active"><i data-lucide="home"></i> Inicio</a></li>
+        <li><a href="#" id="nav-indice-btn"><i data-lucide="book-open"></i> Índice</a></li>
+        <li><a href="#" id="nav-repertorio"><i data-lucide="list-music"></i> Mi repertorio</a></li>
+        <li><a href="#" id="nav-auth"><i data-lucide="user"></i> <span id="navAuthLabel">Mi Perfil</span> <span id="authBadge" class="auth-badge-dot" style="display: none; width: 8px; height: 8px; background: #10b981; border-radius: 50%; margin-left: 6px; vertical-align: middle;"></span></a></li>
+        <li class="sidebar-divider"></li>
+        <li><a href="#" id="toggleChordsBtn"><i data-lucide="music-2"></i> Ocultar acordes</a></li>
+        <li><a href="#" id="themeToggle"><i data-lucide="sun"></i> Modo Claro</a></li>
+      </ul>
+    </nav>
+
+    <!-- Zona inferior del menú: Nueva Canción ENCIMA de Mensaje / Sugerencias -->
+    <div class="sidebar-bottom-actions">
+      <!-- Botón Agregar Nueva Canción ENCIMA (Solo Administrador) -->
+      <button type="button" id="btnSidebarNewSong" class="sidebar-action-btn btn-sidebar-new-song" title="Nueva canción" style="display: none;">
+        <i data-lucide="plus-circle"></i>
+        <span>Nueva canción</span>
+      </button>
+
+      <!-- Botón Mensaje / Sugerencias DIRECTAMENTE DEBAJO -->
+      <button type="button" id="btnSidebarFeedback" class="sidebar-action-btn btn-sidebar-feedback" title="Enviar sugerencia o mensaje">
+        <i data-lucide="message-square"></i>
+        <span>Mensaje / Sugerencias</span>
+      </button>
+
+      <!-- Botón PWA para Instalar App y usar sin internet -->
+      <button type="button" id="btnInstallPwa" class="sidebar-action-btn btn-sidebar-install-pwa" title="Instalar la app en tu dispositivo" style="display: none;">
+        <i data-lucide="download"></i>
+        <span>Instalar App</span>
+      </button>
+    </div>
+  </aside>
+  <div id="overlay" class="overlay"></div>
+
+  <!-- =========================================================
+       7. PIE DE PÁGINA (FOOTER INSTITUCIONAL)
+       - Desglose de elementos:
+         * Identidad institucional del Coro Juvenil Salesiano Vox Dei
+         * Enlace a redes sociales (Instagram)
+         * Créditos y derechos de autor
+  ========================================================== -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Coro Juvenil Salesiano Vox Dei</h3>
+        <a href="https://www.instagram.com/coro_salesiano_voxdei/" target="_blank" rel="noopener noreferrer"><img src="Principal/instagram-new.png" class="icon" alt="" aria-hidden="true"> Instagram</a>
+      </div>
+      <div class="footer-section">
+        <h3>Movimiento Juvenil Salesiano</h3>
+        <a href="https://www.facebook.com/MJSChosica" target="_blank" rel="noopener noreferrer"><img src="Principal/facebook-new.png" class="icon" alt="" aria-hidden="true"> Facebook</a>
+        <a href="https://www.instagram.com/mjschosica?igsh=MThyMzh0MmI0cjBiNg==" target="_blank" rel="noopener noreferrer"><img src="Principal/instagram-new.png" class="icon" alt="" aria-hidden="true"> Instagram</a>
+      </div>
+      <div class="footer-section">
+        <h3>Ubícanos</h3>
+        <a href="https://maps.app.goo.gl/9pRLaTpgSZsEbyni6" target="_blank" rel="noopener noreferrer"><img src="Principal/Ubicacion.png" class="icon" alt="" aria-hidden="true"> Parroquia San Juan Bosco</a>
+        <a href="https://maps.app.goo.gl/uaJVAUvCpM1ivJog6" target="_blank" rel="noopener noreferrer"><img src="Principal/Ubicacion.png" class="icon" alt="" aria-hidden="true"> Santuario María Auxiliadora</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 <strong>Cancionero Digital</strong> | Coro Juvenil Salesiano Vox Dei | Desarrollado con <span>❤</span></p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       8. VENTANAS EMERGENTES Y MODALES DEL SISTEMA (POPUPS)
+       - Desglose de modales:
+         * 8.1. Modal para Guardar Repertorio (popupGuardarRepertorio)
+         * 8.2. Visor de Canción (popupLetra - Pantalla completa con letra y acordes)
+         * 8.3. Modal de Anotaciones Personales del Canto (songNotesModal)
+         * 8.4. Asistente Editor de Canciones en 5 Pasos (songEditorModal - Admin)
+         * 8.5. Menú Inferior Móvil para Agregar/Editar Canciones (newSongBottomSheet)
+         * 8.6. Modal para Agregar Canciones al Repertorio (popupAddSongsSavedModal)
+         * 8.7. Modal Selector para Elegir Canción a Modificar (editSongSelectModal)
+         * 8.8. Modal de Inicio de Sesión y Registro (authModal)
+         * 8.9. Modal de Sugerencias y Mensajes al Coro (feedbackModal)
+         * 8.10. Modal para Compartir Repertorio por Código o Enlace (shareRepModal)
+         * 8.11. Modal para Personalizar Portadas Hero (modalHeaderCustomizer)
+  ========================================================== -->
+
+  <!-- 8.1. Modal para Guardar Repertorio -->
+  <div id="popupGuardarRepertorio" class="popup-overlay">
+    <div class="popup-content save-repertorio-popup">
+      <button type="button" onclick="window.cerrarGuardarRepertorio()" class="popup-cerrar" title="Cerrar"><i data-lucide="x"></i></button>
+      <div class="save-repertorio-header">
+        <h2 class="save-repertorio-title">Guardar Repertorio</h2>
+      </div>
+      <div class="popup-body save-repertorio-body">
+        
+        <div class="save-repertorio-summary">
+          <span id="saveRepertorioCountBadge" class="save-repertorio-badge">0 cantos seleccionados</span>
+        </div>
+
+        <div class="input-group">
+          <label for="repertorioNameInput">Nombre del Repertorio</label>
+          <input type="text" id="repertorioNameInput" placeholder="Ej. Domingo 24 - Pascua Joven..." maxlength="50" autocomplete="off">
+        </div>
+        <div class="popup-actions-buttons">
+          <button type="button" onclick="window.cerrarGuardarRepertorio()" class="btn-cancel">Cancelar</button>
+          <button type="button" id="btnConfirmarGuardarRepertorio" class="btn-confirm">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8.2. Visor de Canción (Pantalla Completa de Letra, Acordes y Reproductor) -->
+  <div id="popupLetra" class="popup-overlay">
+    <div class="popup-content">
+      
+      <!-- Botones de Navegación Lateral (Estilo flechas limpias de galería, sin círculos) -->
+      <button type="button" id="btnPopupPrevSong" class="popup-nav-arrow prev" title="Anterior canción (←)" aria-label="Anterior canción">
+        <svg class="popup-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button type="button" id="btnPopupNextSong" class="popup-nav-arrow next" title="Siguiente canción (→)" aria-label="Siguiente canción">
+        <svg class="popup-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+
+      <div id="captureArea" class="popup-body">
+        <div class="doc-header">
+            <!-- Botones de Acción Superiores (Izquierda: 3 Puntitos de Opciones) -->
+            <div class="popup-left-actions-group">
+              <button type="button" id="btnPopupMoreOptions" class="popup-more-btn popup-action-btn" title="Más opciones" aria-label="Más opciones" aria-haspopup="true" aria-expanded="false">
+                <i data-lucide="more-vertical"></i>
+              </button>
+              <!-- Menú Desplegable Flotante de Más Opciones -->
+              <div id="popupMoreDropdown" class="popup-more-dropdown" style="display: none;">
+                <button type="button" id="btnPopupOptionDownload" class="popup-more-dropdown-item">
+                  <i data-lucide="download"></i>
+                  <span>Descargar</span>
+                </button>
+                <button type="button" id="btnPopupOptionRepertoire" class="popup-more-dropdown-item">
+                  <i data-lucide="plus" id="popupOptionRepIcon"></i>
+                  <span id="popupOptionRepText">Añadir al repertorio</span>
+                </button>
+                <button type="button" id="btnPopupOptionEdit" class="popup-more-dropdown-item admin-only" style="display: none;">
+                  <i data-lucide="pencil"></i>
+                  <span>Editar canción</span>
+                </button>
+              </div>
+              <!-- Botón de descarga original conservado en background para el motor htmlToImage -->
+              <button type="button" id="btnDownloadImage" class="popup-download-btn popup-action-btn" title="Descargar Imagen" style="display: none;"></button>
+              <button type="button" id="btnPopupAddRep" class="popup-rep-btn" style="display: none;"></button>
+            </div>
+            <!-- Título y Autor (Centro) -->
+            <div class="header-text">
+              <h2 id="popupTitulo" class="popup-title"></h2>
+              <p id="popupAutor" class="popup-autor"></p>
+              <div id="popupTagContainer" style="margin-top: 8px;"></div>
+              <p id="popupTranspInfo" class="popup-transp-info"></p>
+              <span id="popupCategoryDisplay" style="display:none;"></span>
+            </div>
+            <!-- Botón Cerrar (Derecha) -->
+            <button type="button" onclick="cerrarLetra()" class="popup-cerrar popup-action-btn" title="Cerrar"><i data-lucide="x"></i></button>
+         </div>
+         
+         <pre id="popupTexto" class="popup-letra"></pre>
+       </div>
+
+       <!-- SISTEMA DE AJUSTES MULTI-BOTÓN -->
+       <div id="popupSettingsWrapper" class="popup-settings-wrapper">
+           <!-- Menú de Herramientas (aparece al abrir engranaje) -->
+           <div id="settingsMenu" class="settings-menu">
+             <!-- Opción Tamaño -->
+             <div class="menu-item-container">
+               <div id="panelSize" class="tool-panel">
+                 <span class="tool-label">Tamaño</span>
+                 <input type="range" id="fontSizeSlider" min="8" max="24" step="1" value="16">
+               </div>
+               <button type="button" class="menu-fab" id="btnToolSize" title="Tamaño de letra">
+                 <span class="tool-icon-text">T</span>
+               </button>
+             </div>
+             <!-- Opción Espaciado -->
+             <div class="menu-item-container">
+               <div id="panelSpacing" class="tool-panel">
+                 <span class="tool-label">Espaciado</span>
+                 <input type="range" id="lineSpacingSlider" min="1" max="2.5" step="0.1" value="1.6">
+               </div>
+               <button type="button" class="menu-fab" id="btnToolSpacing" title="Espaciado de línea">
+                 <div class="tool-icon-spacing">
+                   <span>T</span>
+                   <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M7 7l5-5 5 5M7 17l5 5 5-5"/></svg>
+                 </div>
+               </button>
+             </div>
+             <!-- Opción Transposición (NUEVA) -->
+             <div class="menu-item-container">
+               <div id="panelTranspose" class="tool-panel">
+                 <span class="tool-label">Tono</span>
+                 <div class="transpose-controls">
+                   <button type="button" id="btnTransposeDown" class="trans-btn">-</button>
+                   <span id="transposeValue">0</span>
+                   <button type="button" id="btnTransposeUp" class="trans-btn">+</button>
+                 </div>
+               </div>
+               <button type="button" class="menu-fab" id="btnToolTranspose" title="Transponer">
+                 <span class="tool-icon-text">#</span>
+               </button>
+             </div>
+             <!-- Opción Notación -->
+             <div class="menu-item-container">
+               <button type="button" class="menu-fab" id="btnToolNotation" title="Cambiar Notación (C / Do)">
+                 <span class="tool-icon-text">C</span>
+               </button>
+             </div>
+             <!-- Opción Columnas (Solo PC/Tablet) -->
+             <div class="menu-item-container multi-column-only">
+               <button type="button" class="menu-fab" id="btnToolColumns" title="Alternar 2 Columnas">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                   <path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+                   <path d="M7 7h3M7 11h3M7 15h3M14 7h3M14 11h3M14 15h3"/>
+                 </svg>
+               </button>
+             </div>
+             <!-- Opción Audio -->
+             <div id="menuItemAudio" class="menu-item-container" style="display:none;">
+               <div id="panelAudio" class="tool-panel">
+                 <span id="audioTime" class="tool-label" style="min-width: 40px; font-size: 10px;">0:00</span>
+                 <input type="range" id="audioProgress" min="0" max="100" value="0" style="width: 100px;">
+               </div>
+               <button type="button" class="menu-fab" id="btnToolAudio" title="Escuchar audio">
+                 <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="display: block;"><path d="M8 5v14l11-7z"/></svg>
+               </button>
+             </div>
+             <!-- Opción YouTube (Agrupado con Audio antes de las Notas) -->
+             <div id="menuItemYoutube" class="menu-item-container" style="display:none;">
+               <button type="button" class="menu-fab" id="btnToolYoutube" title="Ver / Escuchar en YouTube" aria-label="Ver / Escuchar en YouTube">
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+               </button>
+             </div>
+             <!-- Opción Cuaderno de Ensayo y Notas (Lápiz, siempre justo encima del engranaje) -->
+             <div id="popupNotesWrapper" class="menu-item-container">
+               <button type="button" class="menu-fab" id="btnNotesFab" title="Notas y Cuaderno de Ensayo" aria-label="Notas y Cuaderno de Ensayo">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                   <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                   <path d="m15 5 4 4"/>
+                 </svg>
+                 <span id="notesBadgeDot" class="notes-badge-dot" style="display:none;" title="Anotaciones guardadas"></span>
+               </button>
+             </div>
+           </div>
+          <!-- Botón Principal (Engranaje) -->
+          <button type="button" id="popupSettingsBtn" class="settings-fab main-gear" title="Ajustes" aria-label="Ajustes">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  <!-- 8.3. Modal de Anotaciones Personales y Cuaderno de Ensayo (popupSongNotesModal) -->
+  <div id="popupSongNotesModal" class="modal-overlay song-notes-modal-overlay">
+    <div class="modal-content song-notes-card minimal-notes-theme">
+      
+      <!-- Encabezado Estilo Cuaderno Digital (Elegante & Limpio) -->
+      <div class="song-notes-header-minimal">
+        <div class="notes-header-top-row">
+          <div class="notes-title-container">
+            <h2 id="songNotesModalTitle" class="song-notes-main-heading">TE OFRECEMOS SEÑOR</h2>
+            <div class="song-notes-sub-info">
+              <span id="notesSongAuthorSub" class="song-notes-author-label"></span>
+              <span id="notesSongSubDot" class="song-notes-sub-dot">•</span>
+              <span id="notesSongTitleSub" class="song-notes-sub-label">cuaderno de ensayo</span>
+            </div>
+          </div>
+          <div class="notes-header-actions">
+            <button type="button" id="btnToggleReadOnlyNotes" class="btn-read-only-icon read-only-off" title="Alternar Modo Lectura / Edición">
+              <i data-lucide="book-open"></i>
+            </button>
+            <button type="button" id="closeNotesModalBtn" class="btn-close-notes-icon" aria-label="Cerrar Cuaderno">&times;</button>
+          </div>
+        </div>
+
+        <div class="notes-key-bar-minimal">
+          <span class="lbl-tonalidad">Tonalidad:</span>
+          <input type="text" id="notesKeyInput" placeholder="Ej: Do Mayor" maxlength="40" class="notes-key-input-minimal">
+          <button type="button" id="btnSyncCurrentTranspose" class="btn-sync-key-minimal" title="Copiar el tono que tiene la canción en pantalla">
+            <i data-lucide="refresh-cw"></i> <span>Copiar tono de pantalla</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lienzo Principal / Hoja en Blanco -->
+      <div class="song-notes-editor-wrapper">
+        <div id="notesRichEditor" class="notes-rich-editor" contenteditable="true" data-placeholder="Escribe aquí tus anotaciones personales, acordes corregidos o indicaciones para el grupo de música..."></div>
+      </div>
+
+      <!-- Popovers Flotantes (Aparecen sobre el lienzo, justo encima de la barra de herramientas) -->
+      <div class="notes-popovers-container">
+        <!-- 1. Color de fuente (Imagen 1) -->
+        <div id="notesColorPopover" class="notes-floating-panel notes-color-popover" style="display: none;">
+          <div class="color-popover-header">
+            <span>Color de fuente</span>
+            <div class="color-popover-header-actions">
+              <label class="color-picker-custom-label" title="Color personalizado">
+                <input type="color" id="notesCustomColorInput" value="#3b82f6" style="display:none;">
+                <span class="color-three-dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-blue"></span>
+                </span>
+              </label>
+              <button type="button" id="btnCloseColorPopover" class="color-popover-close" aria-label="Cerrar">&times;</button>
+            </div>
+          </div>
+          <div class="color-popover-swatches">
+            <button type="button" class="btn-fmt-color color-black" data-color="#000000" title="Negro"></button>
+            <button type="button" class="btn-fmt-color color-white" data-color="#ffffff" title="Blanco"></button>
+            <button type="button" class="btn-fmt-color color-red" data-color="#ef4444" title="Rojo"></button>
+            <button type="button" class="btn-fmt-color color-orange" data-color="#f97316" title="Naranja"></button>
+            <button type="button" class="btn-fmt-color color-yellow" data-color="#d97706" title="Amarillo"></button>
+            <button type="button" class="btn-fmt-color color-green" data-color="#10b981" title="Verde"></button>
+            <button type="button" class="btn-fmt-color color-blue" data-color="#3b82f6" title="Azul"></button>
+          </div>
+        </div>
+
+        <!-- 2. Etiquetas de voces (Imagen 2) -->
+        <div id="notesTagsPopover" class="notes-floating-panel tags-floating-panel" style="display: none;">
+          <button type="button" class="tag-insert-btn tag-todos" data-tag="[Todos] ">[Todos]</button>
+          <button type="button" class="tag-insert-btn tag-hombres" data-tag="[Hombres] ">[Hombres]</button>
+          <button type="button" class="tag-insert-btn tag-mujeres" data-tag="[Mujeres] ">[Mujeres]</button>
+          <button type="button" class="tag-insert-btn tag-solista" data-tag="[Solista] ">[Solista]</button>
+        </div>
+
+        <!-- 3. Opciones de inserción (Imagen 3) -->
+        <div id="notesInsertPopover" class="notes-floating-panel insert-floating-panel" style="display: none;">
+          <button type="button" id="btnInsertOnlyLyrics" class="btn-toolbar-action btn-insert-only-lyrics">
+            <i data-lucide="file-text"></i> Insertar Letra
+          </button>
+          <button type="button" id="btnInsertLyricsAndChords" class="btn-toolbar-action btn-insert-chords">
+            <i data-lucide="music"></i> Letra + Acordes
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Herramientas Inferior Minimalista (Exacta a las Imágenes) -->
+      <div class="song-notes-toolbar-minimal" id="songNotesToolbar">
+        <button type="button" class="btn-fmt-mini" id="btnFmtBold" title="Negrita"><b>B</b></button>
+        <button type="button" class="btn-fmt-mini" id="btnFmtItalic" title="Cursiva"><i>I</i></button>
+        <button type="button" class="btn-fmt-mini" id="btnFmtUnderline" title="Subrayado"><u>U</u></button>
+        <button type="button" class="btn-fmt-mini btn-fmt-color-trigger" id="btnToggleColorPopover" title="Color de Fuente">
+          <span class="color-icon-t" id="currentColorIconT" style="border-bottom: 2px solid #3b82f6;">T</span>
+        </button>
+        <button type="button" class="btn-fmt-mini" id="btnFmtSizePlus" title="Aumentar tamaño">+A</button>
+        <button type="button" class="btn-fmt-mini" id="btnFmtSizeMinus" title="Reducir tamaño">-A</button>
+        <button type="button" class="btn-fmt-text-trigger" id="btnToggleTagsPopover">Etiqueta</button>
+        <button type="button" class="btn-fmt-text-trigger" id="btnToggleInsertPopover">Insertar</button>
+      </div>
+
+      <!-- Pie del Cuaderno -->
+      <div class="song-notes-footer-minimal">
+        <button type="button" id="btnClearNotes" class="btn-clear-notes" title="Limpiar todo el cuaderno" aria-label="Limpiar todo el cuaderno">
+          <i data-lucide="trash-2"></i>
+        </button>
+        <div class="footer-actions-right">
+          <button type="button" id="btnSaveNotes" class="btn-save-notes" title="Guardar anotaciones" aria-label="Guardar anotaciones">
+            <i data-lucide="save"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.4. ASISTENTE EDITOR DE CANCIONES (EN 5 PASOS - EXCLUSIVO ADMINISTRADOR)
+       - Desglose de pasos:
+         * Paso 1: Información básica (Nombre, autor, categoría litúrgica, etiquetas)
+         * Paso 2: Letra y acordes (Editor con formato corchetes y vista previa en vivo)
+         * Paso 3: Referencia musical (Subida de audio MP3, enlace YouTube y foto de portada)
+         * Paso 4: Vista previa y detalles de verificación
+         * Paso 5: Pantalla de confirmación de guardado con éxito
+  ========================================================== -->
+  <div id="songEditorModal" class="modal-overlay song-editor-modal-overlay">
+    <div class="modal-content song-editor-card modern-editor-card">
+      
+      <!-- Cabecera moderna con insignia y subtítulo -->
+      <div class="modern-editor-header">
+        <button type="button" id="btnEditorBack" class="modern-header-back-btn" title="Volver al paso anterior" style="display: none;">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <div class="modern-header-left">
+          <div class="modern-header-badge">
+            <i data-lucide="music-2"></i>
+          </div>
+          <div class="modern-header-text">
+            <h2 id="songEditorModalTitle" class="modern-modal-title">Nueva canción</h2>
+            <p id="songEditorModalSubtitle" class="modern-modal-subtitle">Agrega una nueva canción al repertorio del coro</p>
+          </div>
+        </div>
+        <button type="button" id="closeSongEditorModal" class="modern-close-btn" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Barra de progreso segmentada para móvil (1 de 4, 2 de 4, etc.) -->
+      <div id="editorStepProgressBar" class="editor-step-progress-bar">
+        <div class="step-segments-track">
+          <div class="step-seg active" data-step="1"></div>
+          <div class="step-seg" data-step="2"></div>
+          <div class="step-seg" data-step="3"></div>
+          <div class="step-seg" data-step="4"></div>
+        </div>
+        <span id="editorStepIndicatorText" class="step-indicator-text">1 de 4</span>
+      </div>
+
+      <div class="song-editor-body modern-editor-body">
+        
+        <!-- ==========================================
+             PASO 1: INFORMACIÓN BÁSICA
+             ========================================== -->
+        <div id="editorStep1" class="editor-step-pane active">
+          <div class="mobile-step-title-block">
+            <h3 class="mobile-step-title">Información básica</h3>
+            <p class="mobile-step-desc">Cuéntanos de qué canción se trata.</p>
+          </div>
+
+          <div class="modern-editor-section">
+            <div class="modern-basic-info-grid">
+              
+              <!-- Nombre de la canción -->
+              <div class="modern-form-group">
+                <label for="editorSongTitle" class="modern-form-label">
+                  <i data-lucide="music-2" class="field-label-icon"></i>
+                  <span>Nombre de la canción</span> <span class="text-required">*</span>
+                </label>
+                <div class="modern-input-wrap">
+                  <input type="text" id="editorSongTitle" class="modern-input" placeholder="Alma misionera" maxlength="100" autocomplete="off" required>
+                </div>
+                <div class="modern-input-helper-row">
+                  <span id="editorTitleCharCount" class="modern-char-counter">0/100</span>
+                </div>
+              </div>
+
+              <!-- Categoría (Icono exclusivamente en el nombre/etiqueta, no repetido adentro) -->
+              <div class="modern-form-group">
+                <label for="editorSongCategory" class="modern-form-label">
+                  <i data-lucide="folder" class="field-label-icon"></i>
+                  <span>Categoría</span> <span class="text-required">*</span>
+                </label>
+                <div class="modern-select-wrap">
+                  <select id="editorSongCategory" class="modern-select" required>
+                    <option value="Entrada">Entrada</option>
+                    <option value="Penitencial">Penitencial</option>
+                    <option value="Gloria">Gloria</option>
+                    <option value="Aclamacion">Aclamación</option>
+                    <option value="Ofertorio">Ofertorio</option>
+                    <option value="Santo">Santo</option>
+                    <option value="PadreNuestro">Padre Nuestro</option>
+                    <option value="Cordero">Cordero</option>
+                    <option value="Comunión">Comunión</option>
+                    <option value="AdoracionMeditacion">Meditación y Adoración</option>
+                    <option value="EnvioSalida">Salida y Envío</option>
+                    <option value="Marianos">Marianos</option>
+                    <option value="Salesianos">Salesianos</option>
+                    <option value="Cuaresma">Cuaresma</option>
+                    <option value="Pascua">Pascua</option>
+                    <option value="EspirituSanto">Espíritu Santo</option>
+                    <option value="Adviento">Adviento y Navidad</option>
+                    <option value="HimnosSalmos">Himnos y Salmos</option>
+                    <option value="Contemporáneo">Contemporáneo</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="modern-select-arrow"></i>
+                </div>
+              </div>
+
+              <!-- Autor (Icono exclusivamente en el nombre/etiqueta, no repetido adentro) -->
+              <div class="modern-form-group full-width">
+                <label for="editorSongAuthor" class="modern-form-label">
+                  <i data-lucide="user" class="field-label-icon"></i>
+                  <span>Autor</span> <span class="text-optional">(opcional)</span>
+                </label>
+                <div class="modern-input-wrap">
+                  <input type="text" id="editorSongAuthor" class="modern-input" placeholder="Cesáreo Gabaráin" autocomplete="off">
+                </div>
+              </div>
+
+              <!-- Fila de Etiquetas de uso (Icono exclusivamente en el nombre/etiqueta, no repetido adentro) -->
+              <div class="modern-form-group full-width">
+                <label for="editorSongTags" class="modern-form-label">
+                  <i data-lucide="tag" class="field-label-icon"></i>
+                  <span>Etiquetas de uso</span> <span class="text-optional">(opcional)</span>
+                </label>
+                <div class="modern-input-wrap modern-tags-dropdown-wrap" id="tagsDropdownWrapper">
+                  <input type="text" id="editorSongTags" class="modern-input" placeholder="Elegir o escribir etiquetas: Devocional, Litúrgico..." autocomplete="off">
+                  <button type="button" id="btnToggleSuggestedTags" class="btn-tags-select-trigger" title="Elegir etiquetas (opción múltiple)" aria-label="Elegir etiquetas">
+                    <i data-lucide="chevron-down" id="tagsChevronIcon"></i>
+                  </button>
+
+                  <!-- Menú Desplegable Flotante tipo Formulario con Casillas de Verificación -->
+                  <div id="tagsDropdownMenu" class="tags-multiselect-menu" style="display: none;">
+                    <div class="tags-menu-header">
+                      <span>Selecciona una o más opciones:</span>
+                    </div>
+                    <div class="tags-menu-list">
+                      <div class="tag-menu-option" data-tag="Devocional">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Devocional</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Litúrgico">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Litúrgico</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Alabanza">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Alabanza</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Meditación">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Meditación</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Adoración">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Adoración</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Comunión">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Comunión</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Pascua">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Pascua</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Cuaresma">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Cuaresma</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Navidad">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Navidad</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Mariano">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Mariano</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Salida y Envío">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Salida y Envío</span>
+                      </div>
+                      <div class="tag-menu-option" data-tag="Penitencial">
+                        <div class="tag-checkbox-indicator"><i data-lucide="check" class="check-mark-icon"></i></div>
+                        <span class="tag-label">Penitencial</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 2: LETRA Y ACORDES
+             ========================================== -->
+        <div id="editorStep2" class="editor-step-pane">
+          <div class="mobile-step-title-block">
+            <h3 class="mobile-step-title">Letra y acordes</h3>
+            <p class="mobile-step-desc">Escribe la letra de la canción con los acordes en el lugar correspondiente.</p>
+          </div>
+
+          <div class="modern-editor-section">
+            <div class="modern-editor-box">
+              <!-- Barra de herramientas unificada estilo editor profesional -->
+              <div class="modern-editor-toolbar">
+                <div class="modern-toolbar-left">
+                  <button type="button" id="btnWordBold" class="toolbar-btn" title="Negrita / Resaltar Coro (Ctrl + B)">
+                    <span class="icon-bold">B</span>
+                  </button>
+                  <button type="button" id="btnWordItalic" class="toolbar-btn" title="Cursiva">
+                    <span class="icon-italic">I</span>
+                  </button>
+                  <button type="button" id="btnWordUnderline" class="toolbar-btn" title="Subrayado">
+                    <span class="icon-underline">U</span>
+                  </button>
+                  <button type="button" id="btnWordChordsWrap" class="toolbar-btn" title="Envolver en corchetes [Acorde]">
+                    <span class="chords-bracket-label">[&thinsp;]</span>
+                  </button>
+                  <button type="button" id="btnWordBarsWrap" class="toolbar-btn" title="Compás / Repetición (|| :||)">
+                    <span class="bars-repeat-label">||</span>
+                  </button>
+
+                  <span class="toolbar-divider"></span>
+
+                  <div class="dropdown-wrapper" style="position: relative; display: inline-block;">
+                    <button type="button" id="btnWordCaseMenu" class="toolbar-btn" title="Cambiar Mayúsculas / Minúsculas">
+                      <span>Aa</span>
+                    </button>
+                    <div id="wordCaseDropdown" class="word-case-dropdown" style="display: none;">
+                      <button type="button" class="case-option" data-case="upper">MAYÚSCULAS</button>
+                      <button type="button" class="case-option" data-case="lower">minúsculas</button>
+                      <button type="button" class="case-option" data-case="title">Tipo Título</button>
+                      <button type="button" class="case-option" data-case="sentence">Tipo oración</button>
+                    </div>
+                  </div>
+
+                  <div class="toolbar-divider"></div>
+
+                  <!-- Controles de tamaño de letra planos, sin cajas ni bordes, integrados con la barra -->
+                  <div class="font-size-group" id="fontSizeControlGroup">
+                    <button type="button" id="btnLyricZoomOut" class="toolbar-btn" title="Reducir tamaño de letra">
+                      <span>A-</span>
+                    </button>
+                    <span id="editorFontSizeBadge" class="toolbar-font-indicator" title="Tamaño actual">13px</span>
+                    <button type="button" id="btnLyricZoomIn" class="toolbar-btn" title="Aumentar tamaño de letra">
+                      <span>A+</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="modern-toolbar-right">
+                  <button type="button" id="btnToggleLyricsPreview" class="toolbar-btn btn-preview-toggle" title="Ver cómo se verá con acordes" aria-label="Ver cómo se verá con acordes">
+                    <i data-lucide="eye" id="iconLyricsPreview"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Área de escritura con formato visual en vivo sin códigos de texto -->
+              <div id="editorWriteTabContent" class="modern-pane active">
+                <div id="editorSongLyrics" class="modern-lyrics-textarea" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" placeholder="Escribe aquí la letra con los acordes encima de cada palabra."></div>
+              </div>
+
+              <!-- Vista previa de acordes (solo cuántos acordes han sido detectados encimita y luego la letra) -->
+              <div id="editorPreviewTabContent" class="modern-pane" style="display: none;">
+                <div class="modern-preview-container">
+                  <div class="preview-chords-badge-wrap">
+                    <span id="previewChordsCount" class="preview-chip chords-chip">0 acordes detectados</span>
+                  </div>
+                  <div class="modern-preview-body">
+                    <pre id="previewSongBody" class="preview-rendered-lyrics"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 3: DOS SECCIONES TOTALMENTE INDEPENDIENTES
+             Sección 1: Referencia musical (Audio / YouTube)
+             Sección 2: Foto de portada (opcional)
+             ========================================== -->
+        <div id="editorStep3" class="editor-step-pane">
+          
+          <!-- SECCIÓN 1: REFERENCIA MUSICAL -->
+          <div class="distinct-section-block">
+            <div class="distinct-section-header">
+              <h3 class="distinct-section-title">
+                <i data-lucide="music-2" class="field-label-icon"></i>
+                <span>Referencia musical</span>
+              </h3>
+              <p class="distinct-section-desc">Audio grabado o enlace de YouTube para aprender o ensayar el canto.</p>
+            </div>
+
+            <div class="modern-media-nav">
+              <button type="button" id="btnMediaOptionAudio" class="modern-media-tab-btn active">
+                <i data-lucide="music-2"></i>
+                <span>Audio</span>
+              </button>
+              <button type="button" id="btnMediaOptionYoutube" class="modern-media-tab-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-youtube" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+                <span>YouTube</span>
+              </button>
+            </div>
+
+            <div class="modern-media-content">
+              <!-- Panel de Audio Compacto -->
+              <div id="mediaPanelAudio" class="media-panel-pane">
+                <input type="file" id="songAudioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" style="display: none;">
+
+                <!-- Tarjeta sólida de audio sin líneas punteadas -->
+                <div id="audioEmptyState" class="solid-upload-card" role="button" tabindex="0" title="Haz clic para seleccionar archivo de audio">
+                  <div class="solid-upload-left">
+                    <div class="solid-upload-icon-box">
+                      <i data-lucide="upload-cloud"></i>
+                    </div>
+                    <div class="solid-upload-text">
+                      <span class="solid-upload-main">Elegir archivo de audio</span>
+                      <span class="solid-upload-sub">Se anota como Audios/nombre &bull; copia el archivo a esa carpeta</span>
+                    </div>
+                  </div>
+                  <span class="solid-upload-btn">Seleccionar archivo</span>
+                </div>
+
+                <!-- Audio cargado / listo -->
+                <div id="audioReadyState" class="modern-audio-ready-card" style="display: none;">
+                  <div class="audio-ready-left">
+                    <i data-lucide="check-circle-2" class="ready-check-icon"></i>
+                    <span id="audioReadyFileName" class="ready-filename">Audio guardado</span>
+                  </div>
+                  <div class="audio-ready-right">
+                    <audio id="editorAudioPreviewPlayer" controls controlsList="nodownload" preload="metadata"></audio>
+                    <button type="button" id="btnRemoveAudioFile" class="btn-remove-audio" title="Eliminar audio">
+                      <i data-lucide="trash-2"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Ruta del audio dentro del sitio (o enlace a un archivo de audio) -->
+                <input type="text" id="editorSongAudio" class="modern-input" placeholder="Ruta del audio, ej: Audios/Salesianos/Cancion.mp3" value="" autocomplete="off">
+              </div>
+
+              <!-- Panel de YouTube Compacto -->
+              <div id="mediaPanelYoutube" class="media-panel-pane" style="display: none;">
+                <div class="modern-youtube-input-wrap">
+                  <i data-lucide="link-2" class="yt-icon"></i>
+                  <input type="url" id="editorSongYoutube" class="modern-input" placeholder="Pegar enlace de YouTube: https://www.youtube.com/watch?v=...">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEPARADOR VISUAL LIMPIO Y CLARO ENTRE AMBAS SECCIONES -->
+          <div class="distinct-sections-divider"></div>
+
+          <!-- SECCIÓN 2: FOTO DE PORTADA (TOTALMENTE INDEPENDIENTE) -->
+          <div class="distinct-section-block">
+            <div class="distinct-section-header">
+              <h3 class="distinct-section-title">
+                <i data-lucide="image" class="field-label-icon"></i>
+                <span>Foto de portada</span>
+                <span class="text-optional">(opcional)</span>
+              </h3>
+              <p class="distinct-section-desc">Imagen ilustrativa para el repertorio. Si no subes una, se usa el icono musical automático.</p>
+            </div>
+
+            <input type="file" id="songCoverFileInput" accept="image/*,.jpg,.jpeg,.png,.webp" style="display: none;">
+            <input type="hidden" id="editorSongCover" value="">
+
+            <!-- Tarjeta sólida de portada sin líneas punteadas -->
+            <div id="coverEmptyState" class="solid-upload-card" role="button" tabindex="0" title="Seleccionar foto de portada">
+              <div class="solid-upload-left">
+                <div class="solid-upload-icon-box cover-box">
+                  <i data-lucide="image"></i>
+                </div>
+                <div class="solid-upload-text">
+                  <span class="solid-upload-main">Subir foto de portada</span>
+                  <span class="solid-upload-sub">JPG, PNG, WebP &bull; Máx. 5 MB</span>
+                </div>
+              </div>
+              <span class="solid-upload-btn">Seleccionar archivo</span>
+            </div>
+
+            <!-- Estado con portada seleccionada -->
+            <div id="coverReadyState" class="modern-cover-ready-card" style="display: none;">
+              <div class="cover-ready-left">
+                <img id="editorCoverPreviewImg" src="" alt="Portada" class="editor-cover-thumbnail">
+                <div class="cover-ready-info">
+                  <span class="cover-ready-title">Portada lista</span>
+                  <span id="editorCoverFileName" class="cover-ready-filename">imagen.jpg</span>
+                </div>
+              </div>
+              <button type="button" id="btnRemoveCoverFile" class="btn-remove-audio" title="Quitar portada">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==========================================
+             PASO 4: VISTA PREVIA Y DETALLES (MÓVIL)
+             ========================================== -->
+        <div id="editorStep4" class="editor-step-pane">
+          <div class="mobile-step-title-block">
+            <h3 class="mobile-step-title">Vista previa y detalles</h3>
+            <p class="mobile-step-desc">Revisa la información antes de guardar.</p>
+          </div>
+
+          <div class="modern-summary-card">
+            <div class="summary-card-header">
+              <div class="summary-song-icon">
+                <i data-lucide="music-2"></i>
+              </div>
+              <div class="summary-song-meta">
+                <h4 id="summarySongTitle" class="summary-song-title">Título de la canción</h4>
+                <span id="summarySongSubmeta" class="summary-song-submeta">Entrada &bull; Autor</span>
+              </div>
+            </div>
+
+            <div class="summary-details-list">
+              <div class="summary-detail-row">
+                <div class="summary-row-left">
+                  <i data-lucide="file-text" class="summary-row-icon"></i>
+                  <span class="summary-row-label">Letra y acordes</span>
+                </div>
+                <strong id="summaryLyricsStatus" class="summary-row-val">Lista para guardar</strong>
+              </div>
+
+              <div class="summary-detail-row">
+                <div class="summary-row-left">
+                  <i data-lucide="headphones" class="summary-row-icon"></i>
+                  <span class="summary-row-label">Audio / Enlace</span>
+                </div>
+                <strong id="summaryAudioStatus" class="summary-row-val">Sin audio</strong>
+              </div>
+
+              <div class="summary-detail-row">
+                <div class="summary-row-left">
+                  <i data-lucide="folder" class="summary-row-icon"></i>
+                  <span class="summary-row-label">Categoría</span>
+                </div>
+                <strong id="summaryCategoryVal" class="summary-row-val">Entrada</strong>
+              </div>
+
+              <div class="summary-detail-row">
+                <div class="summary-row-left">
+                  <i data-lucide="user" class="summary-row-icon"></i>
+                  <span class="summary-row-label">Autor</span>
+                </div>
+                <strong id="summaryAuthorVal" class="summary-row-val">Desconocido</strong>
+              </div>
+
+              <div class="summary-detail-row" id="summaryTagsRow" style="display: none;">
+                <div class="summary-row-left">
+                  <i data-lucide="tag" class="summary-row-icon"></i>
+                  <span class="summary-row-label">Etiquetas</span>
+                </div>
+                <strong id="summaryTagsVal" class="summary-row-val">Uso Devocional</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mensaje de confirmación final -->
+          <div class="summary-ready-tip">
+            <i data-lucide="lightbulb" class="ready-tip-icon"></i>
+            <div class="ready-tip-text">
+              <strong>¡Listo!</strong>
+              <span>Tu canción se agregará al repertorio del coro y estará disponible para todos.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 5: ÉXITO ("¡CANCIÓN GUARDADA!")
+             ========================================== -->
+        <div id="editorStepSuccess" class="editor-step-pane">
+          <div class="success-screen-wrapper">
+            <div class="success-badge-circle">
+              <i data-lucide="music-2" class="success-music-icon"></i>
+              <div class="success-check-pill">
+                <i data-lucide="check"></i>
+              </div>
+            </div>
+
+            <h3 class="success-screen-title">¡Canción guardada!</h3>
+            <p id="successScreenMessage" class="success-screen-msg">La canción ha sido agregada correctamente al repertorio del coro.</p>
+
+            <div class="success-actions-col">
+              <button type="button" id="btnSuccessViewSong" class="btn-success-primary">
+                <i data-lucide="music-2"></i>
+                <span>Ver en el repertorio</span>
+              </button>
+              <button type="button" id="btnSuccessAddAnother" class="btn-success-secondary">
+                <i data-lucide="plus"></i>
+                <span>Agregar otra</span>
+              </button>
+            </div>
+
+            <div class="success-spiritual-quote">
+              <p>La música también es una forma de orar</p>
+              <span class="cross-symbol">✝</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie del Editor con botones interactivos y sincronizados según el paso -->
+      <div id="modernEditorFooter" class="modern-editor-footer">
+        <div class="footer-left">
+          <button type="button" id="btnEditorPrevStep" class="btn-modern-nav-icon btn-prev-arrow" style="display: none;" title="Paso anterior" aria-label="Paso anterior">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <button type="button" id="btnDeleteCurrentCloudSong" class="btn-modern-danger" style="display: none;" title="Eliminar canción de la nube" aria-label="Eliminar canción">
+            <i data-lucide="trash-2"></i>
+            <span>Eliminar canción</span>
+          </button>
+        </div>
+        <div class="footer-right">
+          <button type="button" id="btnEditorNextStep" class="btn-modern-nav-icon btn-next-arrow" title="Siguiente paso" aria-label="Siguiente paso">
+            <i data-lucide="arrow-right"></i>
+          </button>
+          <button type="button" id="btnPublishSong" class="btn-modern-primary" style="display: none;" title="Guardar">
+            <i data-lucide="save"></i>
+            <span id="btnPublishSongText">Guardar canción</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.5. MENÚ INFERIOR MÓVIL: ACCIONES DE CANCIÓN (NUEVA CANCIÓN / EDITAR)
+  ========================================================== -->
+  <div id="newSongBottomSheet" class="new-song-sheet-overlay">
+    <div class="new-song-sheet-card">
+      <div class="sheet-drag-handle"></div>
+      
+      <div class="sheet-hero">
+        <div class="sheet-hero-icon">
+          <i data-lucide="plus"></i>
+        </div>
+        <div class="sheet-hero-content">
+          <h3 class="sheet-hero-title">Agregar nueva canción</h3>
+          <p class="sheet-hero-subtitle">Completa la información y guarda tu canción en el repertorio del coro.</p>
+        </div>
+      </div>
+
+      <div class="sheet-action-list">
+        <button type="button" id="btnSheetNewSong" class="sheet-action-item">
+          <div class="sheet-action-icon-box">
+            <i data-lucide="music-2"></i>
+          </div>
+          <div class="sheet-action-text">
+            <span class="sheet-action-name">Nueva canción</span>
+            <span class="sheet-action-desc">Empieza con un lienzo en blanco</span>
+          </div>
+          <i data-lucide="chevron-right" class="sheet-action-arrow"></i>
+        </button>
+
+        <button type="button" id="btnSheetEditSong" class="sheet-action-item">
+          <div class="sheet-action-icon-box">
+            <i data-lucide="edit-3"></i>
+          </div>
+          <div class="sheet-action-text">
+            <span class="sheet-action-name">Corregir o editar canción</span>
+            <span class="sheet-action-desc">Modifica letra, acordes o datos de un canto</span>
+          </div>
+          <i data-lucide="chevron-right" class="sheet-action-arrow"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.6. MODAL PARA AGREGAR CANCIONES AL REPERTORIO GUARDADO
+  ========================================================== -->
+  <div id="popupAddSongsSavedModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content add-songs-saved-card">
+      <div class="add-songs-saved-header">
+        <div class="add-songs-saved-header-left">
+          <div class="add-songs-saved-icon">
+            <i data-lucide="plus-circle"></i>
+          </div>
+          <div>
+            <h3 class="add-songs-saved-title">Agregar canciones</h3>
+            <p class="add-songs-saved-subtitle">Busca canciones del cancionero para añadir a este repertorio</p>
+          </div>
+        </div>
+        <button type="button" id="closeAddSongsSavedModal" class="modern-close-btn" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Buscador -->
+      <div class="add-songs-saved-search-wrap">
+        <i data-lucide="search" class="search-icon-svg"></i>
+        <input type="text" id="inputAddSongsModalSearch" placeholder="Buscar por título, letra, autor..." autocomplete="off">
+        <button type="button" id="btnClearAddSongsModalSearch" class="btn-clear-saved-rep-search" style="display: none;" title="Limpiar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Chips de categorías idénticas a la página inicial con flechas para PC y deslizamiento móvil -->
+      <div class="modal-categories-carousel-wrapper">
+        <button type="button" class="modal-cat-arrow left" id="modalCatLeftBtn" aria-label="Categoría anterior">‹</button>
+        <div id="addSongsModalCategoryChips" class="saved-rep-category-chips modal-categories-scroll"></div>
+        <button type="button" class="modal-cat-arrow right" id="modalCatRightBtn" aria-label="Categoría siguiente">›</button>
+      </div>
+
+      <!-- Lista de canciones en modal con estilo idéntico al cancionero -->
+      <div id="addSongsModalSongList" class="add-songs-modal-song-list songs-list-table"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.7. MODAL SELECTOR PARA ELEGIR CANCIÓN A MODIFICAR
+  ========================================================== -->
+  <div id="editSongSelectModal" class="modal-overlay edit-song-select-overlay">
+    <div class="modal-content edit-song-select-card">
+      <div class="edit-song-select-header">
+        <div class="edit-song-select-header-left">
+          <div class="edit-song-select-badge">
+            <i data-lucide="edit-3"></i>
+          </div>
+          <div>
+            <h3 class="edit-song-select-title">Corregir o editar canción</h3>
+            <p class="edit-song-select-subtitle">Selecciona la canción que deseas modificar</p>
+          </div>
+        </div>
+        <button type="button" id="closeEditSongSelectModal" class="modern-close-btn" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Buscador rápido en vivo -->
+      <div class="edit-song-search-wrap">
+        <i data-lucide="search" class="edit-search-icon"></i>
+        <input type="text" id="inputFilterEditSong" class="modern-input" placeholder="Buscar por título, autor o letra..." autocomplete="off">
+      </div>
+
+      <!-- Lista dinámica de canciones -->
+      <div id="editSongListContainer" class="edit-song-items-list">
+        <!-- Renderizado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.8. MODAL DE AUTENTICACIÓN (INICIO DE SESIÓN / REGISTRO)
+  ========================================================== -->
+  <div id="authModal" class="modal-overlay auth-modal-overlay">
+    <div class="auth-split-card">
+      <button type="button" id="closeAuthModal" class="close-modal auth-modal-close" aria-label="Cerrar">&times;</button>
+      
+      <!-- HERO PANEL IZQUIERDO (Visible en PC/Laptop/Tablet) -->
+      <div class="auth-hero-panel">
+        <!-- Contenido Hero del Panel Izquierdo -->
+        <div class="auth-hero-content">
+          <div class="auth-brand-badge">
+            <img src="Principal/Logoverticalblanco.png" class="auth-brand-logo" data-light="Principal/Logovertical.png" data-dark="Principal/Logoverticalblanco.png" alt="Vox Dei Logo">
+          </div>
+
+          <h1 class="auth-hero-title">
+            CANCIONERO <span class="highlight-red">DIGITAL</span>
+            <div class="red-line-accent"></div>
+          </h1>
+
+          <p class="auth-hero-sub">Tu espacio para alabar, adorar y servir con alegría.</p>
+
+          <!-- Lista de Beneficios con Iconos Circulares -->
+          <div class="auth-features-list">
+            <div class="auth-feature-item">
+              <div class="feature-icon-circle">
+                <i data-lucide="music"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Accede a todas tus canciones</h4>
+                <p>Letras, acordes y más, siempre a tu alcance.</p>
+              </div>
+            </div>
+
+            <div class="auth-feature-item">
+              <div class="feature-icon-circle">
+                <i data-lucide="heart"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Crea tu repertorio personal</h4>
+                <p>Guarda tus favoritas y organízalas.</p>
+              </div>
+            </div>
+
+            <div class="auth-feature-item">
+              <div class="feature-icon-circle">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Conecta con tu coro</h4>
+                <p>Unidos para alabar mejor cada día.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cita Inspiradora al Pie -->
+          <div class="auth-hero-quote">
+            <span class="quote-mark">“</span>
+            <p>Alabemos juntos con alegría y desde el corazón.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DERECHO DE FORMULARIO -->
+      <div class="auth-form-panel">
+        <!-- Logo Header para Pantallas Móviles -->
+        <div class="auth-mobile-header">
+          <img src="Principal/Logoverticalblanco.png" class="auth-mobile-logo" data-light="Principal/Logovertical.png" data-dark="Principal/Logoverticalblanco.png" alt="Vox Dei Logo">
+        </div>
+
+        <div class="auth-panel-header">
+          <h2 id="authModalTitle" class="auth-panel-title">¡Bienvenido!</h2>
+          <p id="authModalSub" class="auth-panel-sub">Inicia sesión para continuar</p>
+        </div>
+
+        <!-- Pestañas ocultas/compatibilidad JS -->
+        <div class="auth-tabs-segmented" style="display: none;">
+          <button type="button" id="authTabLogin" class="auth-tab-btn active">Iniciar Sesión</button>
+          <button type="button" id="authTabRegister" class="auth-tab-btn">Crear Cuenta</button>
+        </div>
+
+        <!-- Formulario con Iconos Internos y Ojo para Contraseña -->
+        <form id="authForm" onsubmit="return false;" class="auth-form-body">
+          <div id="authFullNameGroup" class="auth-field-group hidden" style="display: none;">
+            <label for="authFullName" class="auth-field-label">Nombre Completo</label>
+            <div class="input-with-icon">
+              <i data-lucide="user" class="input-icon"></i>
+              <input type="text" id="authFullName" class="auth-field-input" placeholder="Ingresa tu nombre y apellido">
+            </div>
+          </div>
+
+          <div class="auth-field-group">
+            <label for="authEmail" class="auth-field-label">Correo electrónico</label>
+            <div class="input-with-icon">
+              <i data-lucide="mail" class="input-icon"></i>
+              <input type="email" id="authEmail" class="auth-field-input" required placeholder="Ingresa tu correo electrónico">
+            </div>
+          </div>
+          
+          <div id="authPasswordGroup" class="auth-field-group">
+            <label for="authPassword" class="auth-field-label">Contraseña</label>
+            <div class="input-with-icon">
+              <i data-lucide="lock" class="input-icon"></i>
+              <input type="password" id="authPassword" class="auth-field-input" required placeholder="Ingresa tu contraseña">
+              <button type="button" id="togglePasswordVisibility" class="btn-toggle-eye" aria-label="Mostrar u ocultar contraseña">
+                <i data-lucide="eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div id="authOptionsRow" class="auth-options-row">
+            <label class="auth-remember-me">
+              <input type="checkbox" id="authRememberCheck" checked>
+              <span>Recordarme</span>
+            </label>
+            <a href="#" id="authForgotPass" class="auth-forgot-link">¿Olvidaste tu contraseña?</a>
+          </div>
+          
+          <button id="btnSubmitAuth" class="btn-primary-auth" type="submit">
+            <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
+            <span id="btnSubmitAuthText">Iniciar sesión</span>
+          </button>
+        </form>
+
+        <!-- Divisor con Texto -->
+        <div id="authDivider" class="auth-divider-clean">
+          <div class="divider-line"></div>
+          <span class="divider-text">o continúa con</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <!-- Botón Social Google -->
+        <div id="authSocialGroup" class="social-login-wrapper">
+          <button type="button" id="btnGoogleAuth" class="btn-social-google">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 18px; height: 18px; display: block; flex-shrink: 0;">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22-.03-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Continuar con Google</span>
+          </button>
+        </div>
+
+        <!-- Cambio entre Login y Registro -->
+        <div class="auth-switch-prompt">
+          <span id="authSwitchPromptText" class="auth-switch-text">¿No tienes una cuenta?</span>
+          <button type="button" id="authSwitchBtn" class="auth-switch-button">Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.9. MODAL DE MENSAJES Y SUGERENCIAS AL CORO
+  ========================================================== -->
+  <div id="feedbackModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Sugerencias o Correcciones</h3>
+        <button type="button" id="closeFeedback" class="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">¿Encontraste un error o tienes una idea? Cuéntanos para seguir mejorando.</p>
+        <form id="feedbackForm" action="https://formspree.io/f/xojyangr" method="POST">
+          <div class="form-group">
+            <label for="fbName">Nombre</label>
+            <input type="text" id="fbName" name="nombre" placeholder="Tu nombre" required>
+          </div>
+          <div class="form-group">
+            <label for="fbEmail">Correo Electrónico</label>
+            <input type="email" id="fbEmail" name="email" placeholder="tu@correo.com" required>
+          </div>
+          <div class="form-group">
+            <label for="fbType">Tipo de mensaje</label>
+            <select id="fbType" name="tipo">
+              <option value="Sugerencia">Sugerencia General</option>
+              <option value="Corrección">Corrección de Canción</option>
+            </select>
+          </div>
+          <div id="fbSongGroup" class="form-group" style="display:none;">
+            <label for="fbSong">Nombre de la Canción</label>
+            <input type="text" id="fbSong" name="cancion" placeholder="Ej: Pescador de Hombres">
+          </div>
+          <div class="form-group">
+            <label for="fbMessage">Mensaje / Corrección</label>
+            <textarea id="fbMessage" name="mensaje" rows="5" placeholder="Escribe aquí los detalles. Si es una corrección, especifica qué parte está mal y cómo debería ser." required></textarea>
+          </div>
+          <!-- Campo oculto para el asunto del correo -->
+          <input type="hidden" name="_subject" value="Nueva sugerencia/corrección desde la App Vox Dei">
+          <p class="fb-note">Se enviará directamente. La primera vez, revisa tu correo para confirmar la recepción.</p>
+          <button type="submit" class="submit-btn">Enviar Mensaje</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8.10. MODAL PARA COMPARTIR REPERTORIO POR ENLACE O CÓDIGO
+  ========================================================== -->
+  <div id="shareModal" class="modal-overlay share-modal-overlay">
+    <div class="modal-content share-modal-content" style="max-width: 440px;">
+      <div class="modal-header share-modal-header">
+        <h3 id="shareModalTitle" class="share-modal-title">Compartir</h3>
+        <button type="button" id="closeShareModal" class="share-close-modal">&times;</button>
+      </div>
+      <div class="modal-body share-modal-body">
+        
+        <!-- Fila de Botones Circulares Estilo YouTube/Instagram con SVGs directos -->
+        <div class="share-circles-wrapper">
+          <a id="shareWhatsApp" href="#" target="_blank" rel="noopener noreferrer" class="share-circle-item">
+            <div class="share-circle-btn whatsapp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+            </div>
+            <span class="share-circle-label">WhatsApp</span>
+          </a>
+          
+          <a id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer" class="share-circle-item">
+            <div class="share-circle-btn facebook">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </div>
+            <span class="share-circle-label">Facebook</span>
+          </a>
+          
+          <a id="shareTelegram" href="#" target="_blank" rel="noopener noreferrer" class="share-circle-item">
+            <div class="share-circle-btn telegram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </div>
+            <span class="share-circle-label">Telegram</span>
+          </a>
+          
+          <a id="shareEmail" href="#" target="_blank" rel="noopener noreferrer" class="share-circle-item">
+            <div class="share-circle-btn email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <span class="share-circle-label">Correo</span>
+          </a>
+
+          <a id="shareQrCode" href="#" class="share-circle-item">
+            <div class="share-circle-btn qrcode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="6" y="6" width="1" height="1" fill="currentColor"></rect>
+                <rect x="17" y="6" width="1" height="1" fill="currentColor"></rect>
+                <rect x="6" y="17" width="1" height="1" fill="currentColor"></rect>
+                <path d="M10 14h1v3h-1zM14 10h3v1h-3z"></path>
+              </svg>
+            </div>
+            <span class="share-circle-label">Código QR</span>
+          </a>
+        </div>
+
+        <!-- Contenedor Desplegable para Código QR -->
+        <div id="shareQrContainer" class="share-qr-container" style="display: none;">
+          <div class="share-qr-card">
+            <div class="share-qr-frame">
+              <img id="shareQrImg" src="" alt="Código QR del repertorio" />
+            </div>
+            <p class="share-qr-instructions">Escanea este código con la cámara para abrir e importar el repertorio</p>
+          </div>
+        </div>
+
+        <!-- Copiar Enlace Directo Estilo YouTube -->
+        <div class="share-link-section">
+          <div class="share-pill-group">
+            <div class="share-pill-input-wrapper">
+              <i data-lucide="link" class="share-link-icon"></i>
+              <input type="text" id="shareUrlInput" readonly onclick="this.select();" placeholder="Generando enlace...">
+            </div>
+            <button type="button" id="btnCopyShareUrl" class="share-pill-copy-btn">
+              <span>Copiar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botón de compartir nativo si está disponible -->
+        <div id="nativeShareWrapper" style="display: none; margin-top: 16px;">
+          <button type="button" id="btnNativeShare" class="share-system-btn">
+            <i data-lucide="share-2" style="width: 16px; height: 16px;"></i>
+            <span>Compartir usando el sistema</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       9. BARRA DE NAVEGACIÓN INFERIOR PARA TELÉFONOS MÓVILES
+       - Desglose de botones:
+         * Botón Inicio (Catálogo principal)
+         * Botón Índice (Ritos y abecedario)
+         * Botón Repertorio (Cantos activos y guardados)
+         * Botón Ajustes (Configuración y perfil)
+  ========================================================== -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegación inferior">
+    <button type="button" id="btnBottomNavInicio" class="bottom-nav-item active" title="Inicio" aria-label="Inicio">
+      <i data-lucide="home" class="bottom-nav-icon"></i>
+      <span class="bottom-nav-label">Inicio</span>
+    </button>
+    <button type="button" id="btnBottomNavIndice" class="bottom-nav-item" title="Índice" aria-label="Índice">
+      <i data-lucide="book-open" class="bottom-nav-icon"></i>
+      <span class="bottom-nav-label">Índice</span>
+    </button>
+    <button type="button" id="btnBottomNavRepertorio" class="bottom-nav-item" title="Mi repertorio" aria-label="Mi repertorio">
+      <i data-lucide="list-music" class="bottom-nav-icon"></i>
+      <span class="bottom-nav-label">Repertorio</span>
+    </button>
+    <button type="button" id="btnBottomNavConfig" class="bottom-nav-item" title="Configuración" aria-label="Configuración">
+      <i data-lucide="settings" class="bottom-nav-icon"></i>
+      <span class="bottom-nav-label">Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- 8.11. Modal de Guía de Instalación en iOS (iPhone / iPad) -->
+  <div id="iosInstallGuideModal" class="popup-overlay" style="display: none;">
+    <div class="popup-content ios-install-card">
+      <button type="button" id="btnCloseIosGuide" class="popup-cerrar" title="Cerrar"><i data-lucide="x"></i></button>
+      <div class="ios-install-icon-badge">
+        <i data-lucide="smartphone"></i>
+      </div>
+      <h3 class="ios-install-title">Instalar en iPhone o iPad</h3>
+      <p class="ios-install-desc">
+        Para usar el cancionero <strong>sin conexión a internet</strong>:<br><br>
+        1. Toca el botón <strong>Compartir</strong> (icono de cuadrado con flecha ↑) en Safari.<br>
+        2. Desliza hacia abajo y pulsa <strong>"Agregar al inicio"</strong>.
+      </p>
+      <button type="button" id="btnUnderstandIosGuide" class="btn-primary-auth">
+        ¡Entendido!
+      </button>
+    </div>
+  </div>
+
+  <!-- Input oculto para subir fotos de portada -->
+  <input type="file" id="inputHeaderCoverFile" accept="image/*" style="display: none;">
+
+  <!-- =========================================================
+       8.12. MODAL PARA PERSONALIZAR PORTADAS HERO Y LEMAS LITÚRGICOS
+  ========================================================== -->
+  <div id="modalHeaderCustomizer" class="modal-overlay cover-customizer-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="headerCustomizerTitle">
+    <div class="cover-customizer-card">
+      
+      <!-- Cabecera limpia -->
+      <div class="cover-modal-header">
+        <div class="cover-modal-header-info">
+          <h2 id="headerCustomizerTitle" class="cover-modal-title">Editar Portada de Inicio</h2>
+          <p id="coverModalSubtitle" class="cover-modal-sub">Ajusta la foto y el lema litúrgico de la pantalla principal</p>
+        </div>
+        <button type="button" id="btnCloseHeaderCustomizer" class="cover-modal-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Selector de simulación PC vs Móvil -->
+      <div class="cover-preview-toolbar">
+        <span class="cover-preview-label">Simular visualización:</span>
+        <div class="cover-view-pills">
+          <button type="button" id="btnPreviewModePC" class="cover-pill-btn active">
+            <i data-lucide="monitor"></i>
+            <span>Computadora (PC)</span>
+          </button>
+          <button type="button" id="btnPreviewModeMobile" class="cover-pill-btn">
+            <i data-lucide="smartphone"></i>
+            <span>Celular</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Marco de previsualización réplica exacta y proporcional (sin marcos ni cajas anidadas) -->
+      <div class="cover-preview-viewport mode-pc" id="coverPreviewViewport">
+        <div class="cover-preview-hero" id="coverPreviewHero">
+          <img id="customizerCoverPreviewImg" class="cover-preview-img" src="Principal/Santuario.png" alt="Vista previa de portada">
+          <div class="cover-preview-content">
+            <div class="cover-preview-branding">
+              <div class="cover-preview-title" id="replicaHeroTitle">CANCIONERO <span class="highlight-red">DIGITAL</span></div>
+              <div class="cover-preview-subtitle" id="replicaHeroSubtitle">Coro Juvenil Salesiano Vox Dei</div>
+              <div class="cover-preview-line"></div>
+            </div>
+            <div class="cover-preview-quote-box">
+              <p class="cover-preview-quote" id="replicaHeroQuote">“La música también<br>es una forma de orar”</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control de encuadre vertical (deslizador directo sin cajas alrededor) -->
+      <div class="cover-framing-row">
+        <div class="cover-framing-meta">
+          <label for="coverPositionSlider" class="cover-framing-label">
+            <i data-lucide="move-vertical"></i>
+            <span>Encuadre vertical en PC</span>
+          </label>
+          <span id="framingPercentLabel" class="cover-framing-val">Centro (50%)</span>
+        </div>
+        <input type="range" id="coverPositionSlider" min="0" max="100" value="50" step="1" class="cover-framing-slider" aria-label="Encuadre vertical de portada">
+      </div>
+
+      <!-- Botones directos de subir foto y restablecer -->
+      <div class="cover-image-actions">
+        <button type="button" id="btnCustomizerUploadFile" class="btn-cover-upload">
+          <i data-lucide="upload"></i>
+          <span>Elegir foto</span>
+        </button>
+        <button type="button" id="btnCustomizerResetCover" class="btn-cover-reset">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Restablecer original</span>
+        </button>
+      </div>
+
+      <!-- Ruta de la imagen dentro del sitio (el archivo se copia a la carpeta del repositorio) -->
+      <div class="cover-quote-group">
+        <label for="inputWizardCoverPath" class="cover-field-label">
+          Ruta de la imagen <span class="cover-field-hint">(el archivo debe estar en la carpeta Principal/Portadas de tu sitio)</span>
+        </label>
+        <input type="text" id="inputWizardCoverPath" class="cover-quote-input" placeholder="Principal/Portadas/mi-portada.jpg" autocomplete="off">
+      </div>
+
+      <!-- Campo de Frase o Lema litúrgico (edición directa con actualización en vivo) -->
+      <div class="cover-quote-group">
+        <label for="inputWizardCurrentQuote" class="cover-field-label">
+          Frase o lema litúrgico <span class="cover-field-hint">(puedes usar Enter para dividir en 2 líneas)</span>
+        </label>
+        <textarea id="inputWizardCurrentQuote" class="cover-quote-input" rows="2" placeholder="Escribe la frase litúrgica aquí..."></textarea>
+      </div>
+
+      <!-- Pie del modal: Guardar y Cancelar -->
+      <div class="cover-modal-footer">
+        <button type="button" id="btnCancelHeaderCustomizer" class="btn-cover-cancel">Cancelar</button>
+        <button type="button" id="btnSaveHeaderCustomizer" class="btn-cover-save">
+          <i data-lucide="check"></i>
+          <span>Guardar cambios</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       10. SCRIPTS Y MÓDULOS DE LA APLICACIÓN
+       - Lucide Icons (Iconografía SVG)
+       - Principal.js (Motor de la aplicación pública)
+       - admin.js (Módulo CMS y administración)
+  ========================================================== -->
+  <script src="https://unpkg.com/lucide@1.70.0/dist/umd/lucide.min.js" integrity="sha384-64z4N640tVzhAicQVGzxE/48VNN9yS53U5kv9UH8ca7xGU4KSJ9zz8nD4C2BEerP" crossorigin="anonymous" defer></script>
+  <script src="purify.min.js?v=32.0"></script>
+  <script type="module" src="Principal.js?v=32.0"></script>
+  <script type="module" src="admin.js?v=32.0"></script>
+</body>
+</html>
