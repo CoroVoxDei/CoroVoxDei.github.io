@@ -37,6 +37,37 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
   const isFirebaseReal = () => typeof window.isFirebaseReal !== "undefined" ? window.isFirebaseReal : true;
   const getCategoryCollectionName = (cat) => typeof window.getCategoryCollectionName === "function" ? window.getCategoryCollectionName(cat) : (cat || "Entrada");
 
+  // Subcarpeta de "Audios" que le toca a cada categoría (los nombres deben ser idénticos a las carpetas del sitio)
+  const AUDIO_FOLDERS = {
+    Entrada: "Entrada",
+    Penitencial: "Penitencial",
+    Gloria: "Gloria",
+    Aclamacion: "Aclamación",
+    Ofertorio: "Ofertorio",
+    Santo: "Santo",
+    PadreNuestro: "Padre Nuestro",
+    Cordero: "Cordero",
+    "Comunión": "Comunión",
+    AdoracionMeditacion: "Meditación y Adoración",
+    EnvioSalida: "Salida",
+    Marianos: "Marianos",
+    Salesianos: "Salesianos",
+    Cuaresma: "Cuaresma",
+    Pascua: "Pascua",
+    EspirituSanto: "Espíritu Santo",
+    Adviento: "Adviento y Navidad",
+    HimnosSalmos: "Himnos y Salmos",
+    "Contemporáneo": "Contemporáneo"
+  };
+  const audioBaseName = (path) => /^Audios\//i.test(path) ? path.slice(path.lastIndexOf("/") + 1) : path;
+  // Convierte lo escrito en el campo de audio en la ruta que se guarda con la canción
+  const resolveAudioPath = (value, category, savedAudio) => {
+    if (!value || value.includes("/")) return value; // vacío, ruta completa o enlace: se respeta
+    if (savedAudio && value === audioBaseName(savedAudio)) return savedAudio; // no se cambió: el archivo sigue donde está
+    const folder = AUDIO_FOLDERS[category];
+    return folder ? `Audios/${folder}/${value}` : `Audios/${value}`;
+  };
+
   const ALL_CATEGORY_COLLECTIONS = [
     "Entrada", "Penitencial", "Gloria", "Aclamacion",
     "Ofertorio", "Santo", "PadreNuestro", "Cordero",
@@ -506,7 +537,7 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
         tagsIn.value = songData.tags || "";
         window.syncQuickTagPills?.(tagsIn.value);
       }
-      if (audioIn) audioIn.value = songAudio;
+      if (audioIn) audioIn.value = audioBaseName(songAudio);
       if (youtubeIn) youtubeIn.value = songYoutube;
       
       let cleanLyrics = songData.lyrics || songData.letraHtml || "";
@@ -569,7 +600,6 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     const mediaYtBtn = document.getElementById("btnMediaOptionYoutube");
     const panelAudio = document.getElementById("mediaPanelAudio");
     const panelYt = document.getElementById("mediaPanelYoutube");
-    const audioEmptyState = document.getElementById("audioEmptyState");
     const audioReadyState = document.getElementById("audioReadyState");
     const audioPreviewPlayer = document.getElementById("editorAudioPreviewPlayer");
     const audioReadyFileName = document.getElementById("audioReadyFileName");
@@ -579,16 +609,14 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
       mediaYtBtn?.classList.remove("active");
       if (panelAudio) panelAudio.style.display = "block";
       if (panelYt) panelYt.style.display = "none";
-      if (audioEmptyState) audioEmptyState.style.display = "none";
       if (audioReadyState) audioReadyState.style.display = "flex";
-      if (audioPreviewPlayer) audioPreviewPlayer.src = audioVal;
+      if (audioPreviewPlayer) audioPreviewPlayer.src = (songData && currentEditingSongData?.audio) || audioVal;
       if (audioReadyFileName) audioReadyFileName.textContent = songData?.title ? ("Grabación: " + songData.title) : "Audio guardado";
     } else if (youtubeVal || (audioVal && window.isYouTubeUrl(audioVal))) {
       mediaYtBtn?.classList.add("active");
       mediaAudioBtn?.classList.remove("active");
       if (panelAudio) panelAudio.style.display = "none";
       if (panelYt) panelYt.style.display = "block";
-      if (audioEmptyState) audioEmptyState.style.display = "flex";
       if (audioReadyState) audioReadyState.style.display = "none";
       if (audioPreviewPlayer) audioPreviewPlayer.src = "";
     } else {
@@ -596,7 +624,6 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
       mediaYtBtn?.classList.remove("active");
       if (panelAudio) panelAudio.style.display = "block";
       if (panelYt) panelYt.style.display = "none";
-      if (audioEmptyState) audioEmptyState.style.display = "flex";
       if (audioReadyState) audioReadyState.style.display = "none";
       if (audioPreviewPlayer) audioPreviewPlayer.src = "";
     }
@@ -663,66 +690,21 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     if (panelYt) panelYt.style.display = "block";
   });
 
-  // AUDIO: Firebase Storage no está activado, así que desde aquí NO se sube ningún archivo.
-  // Al elegir un archivo solo se escribe su ruta dentro de la carpeta "Audios" del sitio; el archivo hay que
-  // copiarlo a esa carpeta del repositorio. La ruta se puede corregir a mano (por ejemplo, con una subcarpeta).
-  const audioFileInput = document.getElementById("songAudioFileInput");
-  const triggerAudioUploadBtn = document.getElementById("btnTriggerAudioUpload");
-  const audioEmptyDropzone = document.getElementById("audioEmptyState");
+  // AUDIO: en el editor solo se escribe el nombre del archivo; al guardar, la ruta se arma con la carpeta de la
+  // categoría. El archivo hay que copiarlo a esa carpeta del repositorio.
   const btnRemoveAudio = document.getElementById("btnRemoveAudioFile");
-
-  const openAudioPicker = (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    audioFileInput?.click();
-  };
-
-  triggerAudioUploadBtn?.addEventListener("click", openAudioPicker);
-  audioEmptyDropzone?.addEventListener("click", (e) => {
-    if (e.target.closest("button") === triggerAudioUploadBtn) return;
-    openAudioPicker(e);
-  });
-
-  audioFileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|aac|ogg|wma)$/i.test(file.name)) {
-      showToast("Por favor selecciona un archivo de audio válido (MP3, M4A, WAV...)", "error");
-      return;
-    }
-
-    const audioInput = document.getElementById("editorSongAudio");
-    const emptyBox = document.getElementById("audioEmptyState");
-    const readyBox = document.getElementById("audioReadyState");
-    const readyName = document.getElementById("audioReadyFileName");
-    const readySize = document.getElementById("audioReadySize");
-    const previewPlayer = document.getElementById("editorAudioPreviewPlayer");
-
-    if (audioInput) audioInput.value = `Audios/${file.name}`;
-    if (readyName) readyName.textContent = file.name;
-    if (readySize) readySize.textContent = "Copia este archivo a la carpeta Audios de tu sitio";
-    if (previewPlayer) previewPlayer.src = URL.createObjectURL(file); // solo para escucharlo ahora; no se guarda
-    if (emptyBox) emptyBox.style.display = "none";
-    if (readyBox) readyBox.style.display = "flex";
-    if (window.lucide) window.lucide.createIcons();
-    showToast("Listo. Copia el archivo a la carpeta «Audios» de tu sitio con este mismo nombre para que suene.", "info", 7000);
-  });
 
   btnRemoveAudio?.addEventListener("click", () => {
     const audioInputHidden = document.getElementById("editorSongAudio");
     const previewPlayer = document.getElementById("editorAudioPreviewPlayer");
-    const emptyBox = document.getElementById("audioEmptyState");
     const readyBox = document.getElementById("audioReadyState");
-    const fileInput = document.getElementById("songAudioFileInput");
 
     if (audioInputHidden) audioInputHidden.value = "";
     if (previewPlayer) {
       previewPlayer.pause();
       previewPlayer.src = "";
     }
-    if (fileInput) fileInput.value = "";
     if (readyBox) readyBox.style.display = "none";
-    if (emptyBox) emptyBox.style.display = "flex";
     showToast("Audio removido de la canción.", "info");
   });
 
@@ -1356,28 +1338,6 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
 
   editorSongTags?.addEventListener("input", syncTagMenuOptions);
 
-  // Soporte Drag and Drop en la dropzone de audio
-  const emptyAudioDropzone = document.getElementById("audioEmptyState");
-  if (emptyAudioDropzone) {
-    emptyAudioDropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      emptyAudioDropzone.classList.add("dragover");
-    });
-    emptyAudioDropzone.addEventListener("dragleave", () => {
-      emptyAudioDropzone.classList.remove("dragover");
-    });
-    emptyAudioDropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      emptyAudioDropzone.classList.remove("dragover");
-      const files = e.dataTransfer?.files;
-      const fileInput = document.getElementById("songAudioFileInput");
-      if (files && files.length > 0 && fileInput) {
-        fileInput.files = files;
-        fileInput.dispatchEvent(new Event("change"));
-      }
-    });
-  }
-
   const btnWordCaseMenu = document.getElementById("btnWordCaseMenu");
   const wordCaseDropdown = document.getElementById("wordCaseDropdown");
 
@@ -1460,7 +1420,7 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     const cover = coverInput || currentEditingSongData?.cover || currentEditingSongData?.coverUrl || "";
 
     const audioInput = document.getElementById("editorSongAudio")?.value.trim() || "";
-    const audio = audioInput || currentEditingSongData?.audio || "";
+    const audio = resolveAudioPath(audioInput, category, currentEditingSongData?.audio || "");
     if (/^(blob:|data:)/i.test(audio)) {
       showToast("El audio es un enlace temporal que no funciona en otros dispositivos. Quítalo o usa un archivo de la carpeta Audios.", "error", 6000);
       return;
@@ -2000,9 +1960,17 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
   // La nube (site_settings/headers) es la única copia oficial. La copia local solo sirve para pintar rápido al abrir.
   const HEADERS_CACHE_KEY = "voxdei_headers_config";
   const HEADERS_CACHE_FLAG = "voxdei_headers_config_from_cloud"; // marca: la copia local viene de la nube
-  const COVERS_FOLDER = "Principal/Portadas/";
+  // Las fotos subidas viven en Firestore (documento site_settings/cover_<sección>_<marca>), ya reducidas y comprimidas.
+  // La portada de la sección guarda solo una marca "cloud:<sección>:<marca>"; sin marca se usa la foto del sitio.
+  const COVER_CLOUD_RE = /^cloud:(home|repertorio|indice):(\d+)$/;
+  const COVER_CACHE_PREFIX = "voxdei_cover_";
+  const COVER_MAX_DATA_CHARS = 700000;   // Firestore admite 1 MiB por documento; esto deja margen
+  const COVER_MAX_WIDTHS = [1600, 1280, 1024, 800];
+  const COVER_QUALITIES = [0.85, 0.75, 0.65, 0.5];
+  const coverFetchAttempted = new Set(); // cada foto de la nube se pide una sola vez por visita
   let editSnapshot = null;          // copia de la configuración al abrir el editor, para poder cancelar
-  let stagedCoverObjectUrl = "";    // vista previa local de la foto elegida (no se guarda)
+  let stagedCover = null;           // foto elegida y ya comprimida, aún sin guardar: { dataUrl }
+  let coverResetPending = false;    // se pidió volver a la foto original, aún sin guardar
 
   function mergeWithDefaults(source) {
     const data = source || {};
@@ -2022,10 +1990,11 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     }
   }
 
-  // Solo se aceptan imágenes del sitio (Principal/...), enlaces https o imágenes ya guardadas en el formato anterior (data:image)
+  // Solo se aceptan imágenes del sitio (Principal/...), fotos subidas a la nube (cloud:...), enlaces https o imágenes ya guardadas en el formato anterior (data:image)
   function sanitizeCoverUrl(url) {
     const value = String(url || "").trim();
     if (/^Principal\/[^:?#]+$/i.test(value)) return value;
+    if (COVER_CLOUD_RE.test(value)) return value;
     if (/^https:\/\/[^\s"'<>]+$/i.test(value)) return value;
     if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(value)) return value;
     return "";
@@ -2059,6 +2028,62 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     indice: { img: "indiceHeroImg", quote: "indiceHeroQuote" }
   };
 
+  function readCoverCache(section) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(COVER_CACHE_PREFIX + section) || "null");
+      return saved && typeof saved.data === "string" ? saved : null;
+    } catch (e) {
+      return null; // Copia local ilegible: la foto se vuelve a pedir a la nube
+    }
+  }
+
+  function writeCoverCache(section, stamp, data) {
+    try {
+      localStorage.setItem(COVER_CACHE_PREFIX + section, JSON.stringify({ stamp: String(stamp), data }));
+    } catch (e) {
+      // Almacenamiento lleno o bloqueado: la foto se pedirá a la nube en cada visita
+    }
+  }
+
+  function clearCoverCache(section) {
+    try {
+      localStorage.removeItem(COVER_CACHE_PREFIX + section);
+    } catch (e) {
+      // Almacenamiento bloqueado: no hay copia que borrar
+    }
+  }
+
+  // Convierte la portada guardada en algo que el navegador pueda mostrar. Una foto de la nube se toma de la copia
+  // local si es la misma; si no, se pide a Firestore y la página se vuelve a pintar al llegar.
+  function coverSrcFor(section, url) {
+    const match = COVER_CLOUD_RE.exec(url || "");
+    if (!match) return url || "";
+    const stamp = match[2];
+    const cached = readCoverCache(section);
+    if (cached && cached.stamp === stamp) return cached.data;
+    fetchCloudCover(section, stamp);
+    return "";
+  }
+
+  async function fetchCloudCover(section, stamp) {
+    const key = section + ":" + stamp;
+    if (coverFetchAttempted.has(key) || !getDb()) return;
+    coverFetchAttempted.add(key);
+    try {
+      const snap = await getDoc(doc(getDb(), "site_settings", "cover_" + section + "_" + stamp));
+      const data = snap.exists() ? snap.data().data : "";
+      if (typeof data !== "string" || !/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(data)) {
+        console.warn("La foto de portada de la nube no está disponible:", key);
+        return;
+      }
+      writeCoverCache(section, stamp, data);
+      applyHeaderConfigToDOM();
+      if (editSnapshot) refreshCoverPreview();
+    } catch (err) {
+      console.warn("No se pudo descargar la foto de portada:", err);
+    }
+  }
+
   // Única función que pinta las portadas y frases en la página
   function applyHeaderConfigToDOM(config = currentHeaderConfig) {
     Object.keys(HERO_ELEMENTS).forEach((section) => {
@@ -2066,7 +2091,7 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
       const ids = HERO_ELEMENTS[section];
       const img = document.getElementById(ids.img);
       if (img) {
-        const url = sanitizeCoverUrl(data.coverUrl);
+        const url = coverSrcFor(section, sanitizeCoverUrl(data.coverUrl));
         if (url) img.src = url;
         img.style.objectPosition = data.coverPosition || "center 50%";
       }
@@ -2100,45 +2125,86 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     }
   }
 
-  // FOTO: Firebase Storage no está activado, así que desde aquí NO se sube ningún archivo.
-  // Al elegir una foto solo se escribe su ruta dentro de la carpeta Principal/Portadas del sitio; el archivo hay que
-  // copiarlo a esa carpeta del repositorio. Nada se guarda hasta pulsar "Guardar cambios".
+  // FOTO: Firebase Storage no está activado, así que la foto elegida se reduce y comprime aquí mismo
+  // y se guarda en Firestore al pulsar "Guardar cambios". Nada se sube antes de ese botón.
   function clearStagedCover() {
-    if (stagedCoverObjectUrl) URL.revokeObjectURL(stagedCoverObjectUrl);
-    stagedCoverObjectUrl = "";
+    stagedCover = null;
+    coverResetPending = false;
+  }
+
+  // La foto que se ve ahora en la vista previa del editor (la elegida, la original o la guardada)
+  function currentCoverSrc(section) {
+    const meta = SECTION_METADATA[section] || SECTION_METADATA.home;
+    if (stagedCover) return stagedCover.dataUrl;
+    if (coverResetPending) return meta.defaultCover;
+    return coverSrcFor(section, sanitizeCoverUrl(currentHeaderConfig[section]?.coverUrl)) || meta.defaultCover;
   }
 
   function refreshCoverPreview() {
-    const meta = SECTION_METADATA[currentCustomizerSection] || SECTION_METADATA.home;
     const previewImg = document.getElementById("customizerCoverPreviewImg");
-    if (!previewImg) return;
-    const typed = sanitizeCoverUrl(document.getElementById("inputWizardCoverPath")?.value);
-    const current = sanitizeCoverUrl(currentHeaderConfig[currentCustomizerSection]?.coverUrl);
-    previewImg.src = stagedCoverObjectUrl || typed || current || meta.defaultCover;
+    if (previewImg) previewImg.src = currentCoverSrc(currentCustomizerSection);
   }
 
-  function stageCoverFile(file) {
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(objectUrl); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("imagen ilegible")); };
+      img.src = objectUrl;
+    });
+  }
+
+  // Reduce el ancho y baja la calidad hasta que la foto quepa en un documento de Firestore
+  async function compressCoverFile(file) {
+    const img = await loadImageFromFile(file);
+    const supportsWebp = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp");
+    const type = supportsWebp ? "image/webp" : "image/jpeg";
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    for (const maxWidth of COVER_MAX_WIDTHS) {
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      if (!supportsWebp) {
+        ctx.fillStyle = "#ffffff"; // JPEG no tiene transparencia
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      for (const quality of COVER_QUALITIES) {
+        const dataUrl = canvas.toDataURL(type, quality);
+        if (dataUrl.length <= COVER_MAX_DATA_CHARS) return dataUrl;
+      }
+    }
+    return "";
+  }
+
+  async function stageCoverFile(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       showToast("Por favor selecciona un archivo de imagen válido", "error");
       return;
     }
+    let dataUrl = "";
+    try {
+      dataUrl = await compressCoverFile(file);
+    } catch (err) {
+      console.warn("No se pudo leer la foto elegida:", err);
+    }
+    if (!dataUrl) {
+      showToast("No pude preparar esa foto. Prueba con otra imagen (JPG, PNG o WebP).", "error", 6000);
+      return;
+    }
     clearStagedCover();
-    stagedCoverObjectUrl = URL.createObjectURL(file); // solo para ver cómo quedaría; no se guarda
-    const pathInput = document.getElementById("inputWizardCoverPath");
-    if (pathInput) pathInput.value = COVERS_FOLDER + file.name;
+    stagedCover = { dataUrl };
     refreshCoverPreview();
-    showToast("Listo. Copia la imagen a la carpeta «Principal/Portadas» de tu sitio con este mismo nombre y pulsa «Guardar cambios».", "info", 7000);
   }
 
-  // Restablecer la foto original (se aplica al pulsar "Guardar cambios")
-  function resetCoverToOriginal(sectionKey) {
-    const meta = SECTION_METADATA[sectionKey] || SECTION_METADATA.home;
+  // Restablecer la foto original del sitio (se aplica al pulsar "Guardar cambios")
+  function resetCoverToOriginal() {
     clearStagedCover();
-    const pathInput = document.getElementById("inputWizardCoverPath");
-    if (pathInput) pathInput.value = meta.defaultCover;
+    coverResetPending = true;
     refreshCoverPreview();
-    showToast("Portada original lista. Pulsa «Guardar cambios» para aplicarla.", "info");
   }
 
   // Actualizar la vista del modal limpio según sección seleccionada
@@ -2168,7 +2234,7 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     // 2. Previsualización de la imagen
     const previewImg = document.getElementById("customizerCoverPreviewImg");
     if (previewImg) {
-      previewImg.src = stagedCoverObjectUrl || sanitizeCoverUrl(currentSecData.coverUrl) || meta.defaultCover;
+      previewImg.src = currentCoverSrc(currentCustomizerSection);
       const pos = currentSecData.coverPosition || "center 50%";
       previewImg.style.objectPosition = pos;
 
@@ -2205,13 +2271,6 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     const txtQuote = document.getElementById("inputWizardCurrentQuote");
     if (txtQuote && document.activeElement !== txtQuote) {
       txtQuote.value = rawQuote;
-    }
-
-    // 7. Ruta de la imagen (si la portada actual está guardada en el formato anterior, el campo queda vacío)
-    const pathInput = document.getElementById("inputWizardCoverPath");
-    if (pathInput && document.activeElement !== pathInput && !stagedCoverObjectUrl) {
-      const currentCover = sanitizeCoverUrl(currentSecData.coverUrl);
-      pathInput.value = currentCover && !/^data:/i.test(currentCover) ? currentCover : "";
     }
 
     if (window.lucide) window.lucide.createIcons();
@@ -2298,14 +2357,6 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
     const finalQuote = newQuote || meta.defaultQuote;
     const pos = currentHeaderConfig[section]?.coverPosition || "center 50%";
     const previousCover = currentHeaderConfig[section]?.coverUrl || meta.defaultCover;
-    const typedPath = document.getElementById("inputWizardCoverPath")?.value?.trim() || "";
-    const finalCover = typedPath || previousCover;
-
-    const safeCover = sanitizeCoverUrl(finalCover);
-    if (!safeCover) {
-      showToast("La ruta de la imagen no es válida. Usa una ruta como Principal/Portadas/mi-foto.jpg", "error", 6000);
-      return;
-    }
     if (!getDb()) {
       showToast("No hay conexión con la nube. No se guardó ningún cambio.", "error");
       return;
@@ -2313,37 +2364,54 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
 
     const btnSave = document.getElementById("btnSaveHeaderCustomizer");
     if (btnSave) btnSave.disabled = true;
+    const editor = AuthEngine.getCurrentUser()?.email || "director";
+    let uploadedRef = null;
+    let uploadedStamp = "";
     try {
-      // Una imagen nueva del sitio debe existir ya: si no, la portada saldría rota para todos
-      if (typedPath && typedPath !== previousCover && /^Principal\//i.test(typedPath)) {
-        let found = false;
+      let finalCover = previousCover;
+      if (stagedCover) {
+        // 1) Se sube la foto nueva (un documento propio por foto)
+        uploadedStamp = String(Date.now());
+        uploadedRef = doc(getDb(), "site_settings", "cover_" + section + "_" + uploadedStamp);
         try {
-          const probe = await fetch(encodeURI(typedPath), { method: "HEAD", cache: "no-store" });
-          found = probe.ok;
-        } catch (e) {
-          showToast("No pude comprobar que la imagen exista (¿sin conexión?). Intenta de nuevo.", "error", 6000);
+          await setDoc(uploadedRef, { data: stagedCover.dataUrl, section, stamp: uploadedStamp, updatedAt: new Date().toISOString(), updatedBy: editor });
+        } catch (err) {
+          console.warn("Firestore subir foto de portada:", err);
+          showToast("No se pudo subir la foto a la nube. No se hizo ningún cambio; intenta de nuevo.", "error", 6000);
+          uploadedRef = null;
           return;
         }
-        if (!found) {
-          showToast("No encuentro «" + typedPath + "» en tu sitio. Cópiala a esa carpeta del repositorio, espera 1 o 2 minutos a que se publique y vuelve a guardar.", "error", 8000);
-          return;
-        }
+        finalCover = "cloud:" + section + ":" + uploadedStamp;
+      } else if (coverResetPending) {
+        finalCover = meta.defaultCover;
       }
 
+      const safeCover = sanitizeCoverUrl(finalCover);
       const payload = {
-        coverUrl: safeCover,
+        coverUrl: safeCover || meta.defaultCover,
         coverPosition: pos,
         quote: finalQuote,
         updatedAt: new Date().toISOString(),
-        updatedBy: AuthEngine.getCurrentUser()?.email || "director"
+        updatedBy: editor
       };
+      // 2) Se avisa a todos cuál es la portada nueva; solo si esto falla se deshace la subida
       try {
         await setDoc(doc(getDb(), "site_settings", "headers"), { [section]: payload }, { merge: true });
       } catch (err) {
         console.warn("Firestore save headers:", err);
+        if (uploadedRef) deleteDoc(uploadedRef).catch((e) => console.warn("No se pudo quitar la foto sin usar:", e));
         showToast("No se pudo guardar en la nube. No se hizo ningún cambio; intenta de nuevo.", "error", 6000);
         return;
       }
+
+      // 3) La foto anterior de la nube ya no se usa: se borra
+      const oldCloud = COVER_CLOUD_RE.exec(previousCover);
+      if (oldCloud && payload.coverUrl !== previousCover) {
+        deleteDoc(doc(getDb(), "site_settings", "cover_" + oldCloud[1] + "_" + oldCloud[2]))
+          .catch((e) => console.warn("No se pudo borrar la foto anterior de la nube:", e));
+      }
+      if (stagedCover) writeCoverCache(section, uploadedStamp, stagedCover.dataUrl);
+      else if (!COVER_CLOUD_RE.test(payload.coverUrl)) clearCoverCache(section);
 
       currentHeaderConfig[section] = payload;
       cacheHeaderConfig();
@@ -2415,15 +2483,9 @@ import { doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.
       }
     });
 
-    // 4b. Ruta escrita a mano: se usa esa ruta (y se descarta la foto elegida antes)
-    document.getElementById("inputWizardCoverPath")?.addEventListener("input", () => {
-      clearStagedCover();
-      refreshCoverPreview();
-    });
-
     // 5. Restablecer portada original
     document.getElementById("btnCustomizerResetCover")?.addEventListener("click", () => {
-      resetCoverToOriginal(currentCustomizerSection);
+      resetCoverToOriginal();
     });
 
     // 6. Input en vivo de la frase litúrgica (soporta saltos de línea con enter)
