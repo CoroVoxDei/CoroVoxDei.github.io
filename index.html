@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;800&family=Poppins:wght@400;600&family=Raleway:wght@700&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Principal.css?v=32.0">
-  <link rel="stylesheet" href="admin.css?v=32.0">
+  <link rel="stylesheet" href="Principal.css?v=33.2">
+  <link rel="stylesheet" href="admin.css?v=33.2">
   <!-- Librería para convertir HTML a Imagen -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
   <!-- Librería para Arrastrar y Soltar (SortableJS) -->
@@ -310,7 +310,8 @@
         <span class="sort-by-label">Ordenar por:</span>
         <div class="sort-select-wrapper">
           <select id="sortSongsSelect" class="sort-select" title="Ordenar canciones" autocomplete="off">
-            <option value="recent" selected>Más recientes</option>
+            <option value="random" selected>Aleatorio</option>
+            <option value="recent">Más recientes</option>
             <option value="alpha-asc">A-Z</option>
             <option value="alpha-desc">Z-A</option>
             <option value="author">Autor</option>
@@ -1048,6 +1049,18 @@
                   <i data-lucide="plus" id="popupOptionRepIcon"></i>
                   <span id="popupOptionRepText">Añadir al repertorio</span>
                 </button>
+                <button type="button" id="btnMyEdit" class="popup-more-dropdown-item">
+                  <i data-lucide="pen-line"></i>
+                  <span>Editar para mí</span>
+                </button>
+                <button type="button" id="btnMyToggle" class="popup-more-dropdown-item" style="display: none;">
+                  <i data-lucide="eye"></i>
+                  <span>Ver original</span>
+                </button>
+                <button type="button" id="btnPopupOptionNote" class="popup-more-dropdown-item" style="display: none;">
+                  <i data-lucide="sticky-note"></i>
+                  <span>Ver mi nota anterior</span>
+                </button>
                 <button type="button" id="btnPopupOptionEdit" class="popup-more-dropdown-item admin-only" style="display: none;">
                   <i data-lucide="pencil"></i>
                   <span>Editar canción</span>
@@ -1069,6 +1082,14 @@
             <button type="button" onclick="cerrarLetra()" class="popup-cerrar popup-action-btn" title="Cerrar"><i data-lucide="x"></i></button>
          </div>
          
+         <div id="myEditBar" class="my-edit-bar" style="display: none;">
+           <button type="button" data-cmd="bold" title="Negrita" aria-label="Negrita"><b>B</b></button>
+           <button type="button" data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i>I</i></button>
+           <button type="button" data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>U</u></button>
+           <button type="button" id="btnMySave" class="my-edit-save">Guardar</button>
+           <button type="button" id="btnMyCancel">Cancelar</button>
+           <button type="button" id="btnMyReset" style="display: none;">Borrar mis cambios</button>
+         </div>
          <pre id="popupTexto" class="popup-letra"></pre>
        </div>
 
@@ -1145,15 +1166,6 @@
                </button>
              </div>
              <!-- Opción Cuaderno de Ensayo y Notas (Lápiz, siempre justo encima del engranaje) -->
-             <div id="popupNotesWrapper" class="menu-item-container">
-               <button type="button" class="menu-fab" id="btnNotesFab" title="Notas y Cuaderno de Ensayo" aria-label="Notas y Cuaderno de Ensayo">
-                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                   <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                   <path d="m15 5 4 4"/>
-                 </svg>
-                 <span id="notesBadgeDot" class="notes-badge-dot" style="display:none;" title="Anotaciones guardadas"></span>
-               </button>
-             </div>
            </div>
           <!-- Botón Principal (Engranaje) -->
           <button type="button" id="popupSettingsBtn" class="settings-fab main-gear" title="Ajustes" aria-label="Ajustes">
@@ -1579,22 +1591,6 @@
             <div class="modern-media-content">
               <!-- Panel de Audio Compacto -->
               <div id="mediaPanelAudio" class="media-panel-pane">
-                <input type="file" id="songAudioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" style="display: none;">
-
-                <!-- Tarjeta sólida de audio sin líneas punteadas -->
-                <div id="audioEmptyState" class="solid-upload-card" role="button" tabindex="0" title="Haz clic para seleccionar archivo de audio">
-                  <div class="solid-upload-left">
-                    <div class="solid-upload-icon-box">
-                      <i data-lucide="upload-cloud"></i>
-                    </div>
-                    <div class="solid-upload-text">
-                      <span class="solid-upload-main">Elegir archivo de audio</span>
-                      <span class="solid-upload-sub">Se anota como Audios/nombre &bull; copia el archivo a esa carpeta</span>
-                    </div>
-                  </div>
-                  <span class="solid-upload-btn">Seleccionar archivo</span>
-                </div>
-
                 <!-- Audio cargado / listo -->
                 <div id="audioReadyState" class="modern-audio-ready-card" style="display: none;">
                   <div class="audio-ready-left">
@@ -1610,7 +1606,7 @@
                 </div>
 
                 <!-- Ruta del audio dentro del sitio (o enlace a un archivo de audio) -->
-                <input type="text" id="editorSongAudio" class="modern-input" placeholder="Ruta del audio, ej: Audios/Salesianos/Cancion.mp3" value="" autocomplete="off">
+                <input type="text" id="editorSongAudio" class="modern-input" placeholder="Nombre del audio, ej: Ten piedad.mp3" value="" autocomplete="off">
               </div>
 
               <!-- Panel de YouTube Compacto -->
@@ -2343,14 +2339,6 @@
         </button>
       </div>
 
-      <!-- Ruta de la imagen dentro del sitio (el archivo se copia a la carpeta del repositorio) -->
-      <div class="cover-quote-group">
-        <label for="inputWizardCoverPath" class="cover-field-label">
-          Ruta de la imagen <span class="cover-field-hint">(el archivo debe estar en la carpeta Principal/Portadas de tu sitio)</span>
-        </label>
-        <input type="text" id="inputWizardCoverPath" class="cover-quote-input" placeholder="Principal/Portadas/mi-portada.jpg" autocomplete="off">
-      </div>
-
       <!-- Campo de Frase o Lema litúrgico (edición directa con actualización en vivo) -->
       <div class="cover-quote-group">
         <label for="inputWizardCurrentQuote" class="cover-field-label">
@@ -2378,8 +2366,8 @@
        - admin.js (Módulo CMS y administración)
   ========================================================== -->
   <script src="https://unpkg.com/lucide@1.70.0/dist/umd/lucide.min.js" integrity="sha384-64z4N640tVzhAicQVGzxE/48VNN9yS53U5kv9UH8ca7xGU4KSJ9zz8nD4C2BEerP" crossorigin="anonymous" defer></script>
-  <script src="purify.min.js?v=32.0"></script>
-  <script type="module" src="Principal.js?v=32.0"></script>
-  <script type="module" src="admin.js?v=32.0"></script>
+  <script src="purify.min.js?v=33.2"></script>
+  <script type="module" src="Principal.js?v=33.2"></script>
+  <script type="module" src="admin.js?v=33.2"></script>
 </body>
 </html>
