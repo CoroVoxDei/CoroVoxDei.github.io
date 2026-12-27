@@ -2335,25 +2335,58 @@ function getTransposedKeyName(html, offset) {
     return isLatin ? (LATIN_MAP[transposedRoot] || transposedRoot) : transposedRoot;
 }
 
+// Partes de un acorde (inglés: A-G, español: Do-Si), compartidas por todas las expresiones de acordes.
+// Terminaciones admitidas: m, maj, min, dim, aug, sus2/4, add2/9, números (7, 9, 13...), M7, 7M, +, b5, #9, (b9)
+const CHORD_SUFFIX_SRC = "(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2}|M|-[0-9]|[+]|[b#][0-9]{1,2}|\\([b#]?[0-9]{1,2}\\))*";
+const CHORD_ENG_SRC = "[A-G][#b]?" + CHORD_SUFFIX_SRC + "(?:\\/[A-G][#b]?)?";
+const CHORD_LAT_SRC = "(?:Do|Re|Mi|Fa|Sol|La|Si)[#b]?" + CHORD_SUFFIX_SRC + "(?:\\/(?:Do|Re|Mi|Fa|Sol|La|Si)[#b]?)?";
+const CHORD_ENG_RE = new RegExp("^" + CHORD_ENG_SRC + "$");
+const CHORD_LAT_RE = new RegExp("^" + CHORD_LAT_SRC + "$", "i");
+// "mi" y "la" son palabras y también acordes: solo se tratan como palabra si la línea no tiene ningún acorde seguro
+const AMBIGUOUS_CHORD_WORD = /^(?:la|mi)$/i;
+
+// Formas de un token para probarlo como acorde: sin signos de relleno, y conservando el ")" final de "G7(b9)"
+// Acorde suelto o varios unidos con "/", como "A/F#m/B7/E"
+const isChordChain = (text) => CHORD_ENG_RE.test(text) || CHORD_LAT_RE.test(text) ||
+    (text.includes("/") && text.split("/").filter(Boolean).every(part => CHORD_ENG_RE.test(part) || CHORD_LAT_RE.test(part)));
+
+const chordTokenForms = (token) => {
+    const lead = token.replace(/^[|:\(\[\{\/\-]+/, '');
+    return [lead.replace(/[|:\)\]\}\/\-]+$/, '').trim(), lead.replace(/[|:\]\}\/\-]+$/, '').trim()];
+};
+
+const isStrongChordToken = (token) => {
+    const forms = chordTokenForms(token).filter(Boolean);
+    return forms.some(f => !AMBIGUOUS_CHORD_WORD.test(f) && isChordChain(f));
+};
+
 const isChordTokenStrict = (token) => {
     if (!token) return false;
-    const cleaned = token.replace(/^[|:\(\[\{\/\-]+/, '').replace(/[|:\)\]\}\/\-]+$/, '').trim();
-    if (!cleaned) return true;
-    if (/^(?:bis|x[0-9]+|%|\/\/|\|\||\|\|:\||:\|\||\|:\||\|:)$/i.test(cleaned)) return true;
-    const eng = /^[A-G][b#]?(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2}|-[0-9]|[+])*(?:\/[A-G][b#]?)?$/;
-    const lat = /^(?:Do|Re|Mi|Fa|Sol|La|Si)[#b]?(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2})*(?:\/(?:Do|Re|Mi|Fa|Sol|La|Si)[#b]?)?$/i;
-    return eng.test(cleaned) || lat.test(cleaned);
+    const forms = chordTokenForms(token);
+    if (!forms[0]) return true;
+    if (/^(?:bis|x[0-9]+|%|\/\/|\|\||\|\|:\||:\|\||\|:\||\|:)$/i.test(forms[0])) return true;
+    return forms.some(f => f && isChordChain(f));
 };
+
+// Pone la clase de acorde a una línea, dejando fuera las etiquetas de formato (<b>, <i>...) de sus extremos
+const wrapChordLine = (line) => {
+    const [, open, body, close] = line.match(/^((?:\s*<[^>]+>)*)(.*?)((?:<[^>]+>\s*)*)$/);
+    return `${open}<span class="chord">${body}</span>${close}`;
+};
+
+// Palabras comunes de letra: si aparecen en una línea, esa línea no es de acordes
+const LYRIC_WORDS_REGEX = /\b(el|la|los|las|un|una|unos|unas|de|del|que|en|y|por|para|con|sin|sobre|su|sus|mi|mis|tu|tus|dios|señor|cristo|jesus|paz|cielo|tierra|gloria|santo|padre|hijo|espiritu|amor|vida|fe|gracia|canten|alabamos|bendecimos|adoramos|glorificamos|gracias|piedad|nosotros|mundo|pecado|cordero|virgen|maria|auxiliadora|al|hoy|te|nos|danos|aleluya|hombres|ama|inmensa|celestial|poderoso|unico|jesucristo|hizo|hagan|vengan|oigan|noche|dia|luz|cruz)\b/gi;
 
 const isPureChordLine = (rawLine) => {
     const line = rawLine.replace(/<[^>]+>/g, '').trim();
     if (!line) return false;
     if (/^\[\s*(coro|estrofa|puente|intro|verso|final|coda|pre-coro|estribillo)[^\]]*\]$/i.test(line)) return false;
-    if (/\b(el|la|los|las|un|una|unos|unas|de|del|que|en|y|por|para|con|sin|sobre|su|sus|mi|mis|tu|tus|dios|señor|cristo|jesus|paz|cielo|tierra|gloria|santo|padre|hijo|espiritu|amor|vida|fe|gracia|canten|alabamos|bendecimos|adoramos|glorificamos|gracias|piedad|nosotros|mundo|pecado|cordero|virgen|maria|auxiliadora|al|hoy|te|nos|danos|aleluya|hombres|ama|inmensa|celestial|poderoso|unico|jesucristo|hizo|hagan|vengan|oigan|noche|dia|luz|cruz)\b/i.test(line)) {
-        return false;
-    }
     const tokens = line.split(/\s+/).filter(t => t.length > 0);
     if (tokens.length === 0) return false;
+    // Si hay palabras de letra la línea no es de acordes; "mi" y "la" no cuentan si la línea tiene un acorde seguro (Mi7, La7, Am...)
+    const hasStrongChord = tokens.some(isStrongChordToken);
+    const lyricWords = line.match(LYRIC_WORDS_REGEX) || [];
+    if (lyricWords.some(w => !(hasStrongChord && AMBIGUOUS_CHORD_WORD.test(w)))) return false;
     for (const t of tokens) {
         if (!isChordTokenStrict(t)) return false;
     }
@@ -2362,7 +2395,7 @@ const isPureChordLine = (rawLine) => {
 
 function formatLyricsWithChordsRaw(rawLyrics) {
     if (!rawLyrics) return "";
-    let content = String(rawLyrics).trim();
+    let content = String(rawLyrics).replace(/^(?:\s*\n)+/, "").trimEnd(); // conserva los espacios de la primera línea
     
     // Auto-desescapar si vino como texto plano HTML codificado (&lt;span, &lt;pre, &lt;b)
     if (content.includes("&lt;") && (content.includes("&lt;span") || content.includes("&lt;pre") || content.includes("&lt;b"))) {
@@ -2372,18 +2405,20 @@ function formatLyricsWithChordsRaw(rawLyrics) {
     }
 
     // Quitar tags <pre> previos desincronizados
-    content = content.replace(/<\/?pre[^>]*>/gi, "").trim();
+    content = content.replace(/<\/?pre[^>]*>/gi, "").replace(/^(?:\s*\n)+/, "").trimEnd();
 
-    // Si ya contiene <span class="chord"> de forma consistente
+    // Letra ya formateada: solo se marcan las líneas de acordes que hayan quedado sin marcar
     if (content.includes('class="chord"') || content.includes("class='chord'")) {
-        return content;
+        return content.split(/\r?\n/)
+            .map(line => (!/<\/?span/i.test(line) && isPureChordLine(line)) ? wrapChordLine(line) : line)
+            .join("\n");
     }
 
     const lines = content.split(/\r?\n/);
     const formattedLines = [];
 
-    const chordBracketRegex = /\[\s*([A-G][#b]?(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2}|-[0-9]|[+])*(?:\/[A-G][#b]?)?|Do|Re|Mi|Fa|Sol|La|Si[#b]?(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2})*(?:\/(?:Do|Re|Mi|Fa|Sol|La|Si)[#b]?)?)\s*\]/gi;
-    const chordPattern = /\b([A-G][b#]?(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2}|-[0-9]|[+])*(?:\/[A-G][b#]?)?|Do|Re|Mi|Fa|Sol|La|Si[#b]?(?:m|maj|min|dim|aug|sus[24]?|add[29]?|[0-9]{1,2}|M[0-9]{1,2})*(?:\/(?:Do|Re|Mi|Fa|Sol|La|Si)[#b]?)?)\b/g;
+    const chordBracketRegex = new RegExp("\\[\\s*(" + CHORD_ENG_SRC + "|" + CHORD_LAT_SRC + ")\\s*\\]", "gi");
+    const chordPattern = new RegExp("\\b(" + CHORD_ENG_SRC + "|" + CHORD_LAT_SRC + ")(?![A-Za-z0-9])", "g");
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
@@ -2411,7 +2446,7 @@ function formatLyricsWithChordsRaw(rawLyrics) {
                 }
                 return match;
             });
-            formattedLines.push(`<span class="chord">${cleanChordLine}</span>`);
+            formattedLines.push(wrapChordLine(cleanChordLine));
         } else {
             // 2. Línea instrumental / Intro (ej. Intro: || Bm, G7 :|| o <b>Intro:</b> G C D)
             // Se valida contra cleanText para que funcione sin importar si 'Intro' está en negrita <b>, cursiva <i> o subrayado <u>
@@ -2470,14 +2505,173 @@ function formatLyricsWithChordsRaw(rawLyrics) {
 }
 
 // Toda letra formateada pasa por la limpieza antes de usarse
-window.formatLyricsWithChords = function(rawLyrics) {
-  return sanitizeLyricsHtml(formatLyricsWithChordsRaw(rawLyrics));
+// Los acordes se guardan siempre en inglés (A-G): convierte los escritos en español (Do-Si) dentro de las líneas
+// marcadas como acordes. Los espacios sobrantes se reponen para que cada acorde siga sobre su sílaba.
+const ENGLISH_BY_LATIN = { Do: "C", Re: "D", Mi: "E", Fa: "F", Sol: "G", La: "A", Si: "B" };
+const LATIN_CHORD_IN_LINE = new RegExp("(^|[\\s\\-\\/(\\[|:])(Do|Re|Mi|Fa|Sol|La|Si)(?=[#b]?" + CHORD_SUFFIX_SRC + "(?:[\\s\\-\\/)\\]|.,;:]|$))", "g");
+
+// Cambia los acordes de una letra sin mover los siguientes: lo que un acorde crece se descuenta de los espacios
+// que le siguen en su línea (aunque estén fuera de su etiqueta) y lo que se achica se repone.
+const mapChords = (html, convert) => {
+    const spans = [];
+    let debt = 0;
+    let canBeEmpty = true; // al inicio de línea o tras otro espacio no hace falta dejar ninguno
+    return html.split(/(<[^>]*>|\r?\n| +)/).map(part => {
+        if (!part) return part;
+        if (part.startsWith("<")) {
+            if (/^<span\b/i.test(part)) spans.push(/class=["']chord["']/.test(part));
+            else if (/^<\/span/i.test(part)) spans.pop();
+            return part;
+        }
+        if (part.endsWith("\n")) {
+            debt = 0;
+            canBeEmpty = true;
+            return part;
+        }
+        if (part.startsWith(" ")) {
+            const wanted = part.length - debt;
+            const length = Math.max(wanted, canBeEmpty ? 0 : 1); // dos acordes nunca quedan pegados
+            debt = length - wanted;
+            canBeEmpty = true;
+            return " ".repeat(length);
+        }
+        canBeEmpty = false;
+        if (!spans.includes(true)) return part;
+        const changed = convert(part);
+        debt += changed.length - part.length;
+        return changed;
+    }).join("");
 };
+
+const chordsToEnglish = (html) => mapChords(html,
+    text => text.replace(LATIN_CHORD_IN_LINE, (m, before, note) => before + ENGLISH_BY_LATIN[note]));
+
+window.formatLyricsWithChords = function(rawLyrics) {
+  return sanitizeLyricsHtml(chordsToEnglish(formatLyricsWithChordsRaw(rawLyrics)));
+};
+
+// EDITAR PARA MÍ: copia personal de una letra, guardada en este navegador; la canción original no cambia
+let editingKey = null;
+let showingOriginal = false;
+const byId = (id) => document.getElementById(id);
+const myKey = () => "voxdei_mine_" + (byId("popupTitulo")?.textContent || "").trim() + "|" + (byId("popupAutor")?.textContent || "").trim();
+
+function refreshMyMenu(mine) {
+    byId("btnMyToggle").style.display = byId("btnMyReset").style.display = mine ? "" : "none";
+    byId("btnMyToggle").querySelector("span").textContent = showingOriginal ? "Ver mi versión" : "Ver original";
+}
+
+function endMyEdit() {
+    editingKey = null;
+    byId("popupTexto").removeAttribute("contenteditable");
+    byId("myEditBar").style.display = "none";
+    window.CSS?.highlights?.delete("my-chords");
+}
+window.resetMyView = () => { showingOriginal = false; endMyEdit(); };
+
+const closeMyMenu = () => { byId("popupMoreDropdown").style.display = "none"; };
+
+byId("btnMyEdit")?.addEventListener("click", () => {
+    const texto = byId("popupTexto");
+    closeMyMenu();
+    window.transposeOffset = 0;
+    showingOriginal = false;
+    window.renderPopupLyrics();
+    const source = localStorage.getItem(myKey()) || window.originalPopupLyrics;
+    texto.innerHTML = window.sanitizeLyricsHtml(mapChords(window.formatLyricsWithChords(source),
+        text => processChordString(text, 0, window.chordNotation === "latin")));
+    texto.classList.remove("sin-acordes");
+    texto.contentEditable = "true";
+    byId("myEditBar").style.display = "flex";
+    editingKey = myKey();
+});
+
+byId("btnMySave")?.addEventListener("click", () => {
+    const html = byId("popupTexto").innerHTML.replace(/<br\s*\/?>|<div[^>]*>/gi, "\n").replace(/<\/div>/gi, "");
+    // Las líneas que son solo acordes se vuelven a marcar enteras, incluidos los recién escritos
+    const lines = html.split("\n").map(line => {
+        const plain = line.replace(/<span class="chord">([^<]*)<\/span>/g, "$1");
+        return isPureChordLine(plain) ? wrapChordLine(plain) : line;
+    });
+    localStorage.setItem(editingKey, window.formatLyricsWithChords(lines.join("\n")));
+    endMyEdit();
+    window.renderPopupLyrics();
+});
+
+byId("btnMyCancel")?.addEventListener("click", () => { endMyEdit(); window.renderPopupLyrics(); });
+
+byId("btnMyToggle")?.addEventListener("click", () => {
+    closeMyMenu();
+    endMyEdit();
+    showingOriginal = !showingOriginal;
+    window.renderPopupLyrics();
+});
+
+byId("btnMyReset")?.addEventListener("click", () => {
+    closeMyMenu();
+    if (!confirm("¿Borrar tus cambios y volver a la canción original?")) return;
+    endMyEdit();
+    localStorage.removeItem(myKey());
+    window.renderPopupLyrics();
+});
+
+byId("myEditBar")?.addEventListener("mousedown", e => e.preventDefault()); // conserva la selección
+byId("myEditBar")?.addEventListener("click", e => {
+    const button = e.target.closest("[data-cmd]");
+    if (!button) return;
+    document.execCommand(button.dataset.cmd, false, null);
+});
+
+// Pinta las líneas de acordes mientras se escribe, sin tocar el texto ni mover el cursor
+function paintTypedChords() {
+    if (!window.CSS?.highlights || !window.Highlight) return; // navegador antiguo: se colorean al guardar
+    const walker = document.createTreeWalker(byId("popupTexto"), NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let text = "";
+    while (walker.nextNode()) {
+        nodes.push({ node: walker.currentNode, start: text.length });
+        text += walker.currentNode.data;
+    }
+    const point = (position) => {
+        const found = nodes.findLast(item => item.start <= position);
+        return [found.node, position - found.start];
+    };
+    const ranges = [];
+    let start = 0;
+    text.split("\n").forEach(line => {
+        if (line.trim() && isPureChordLine(line)) {
+            const range = document.createRange();
+            range.setStart(...point(start));
+            range.setEnd(...point(start + line.length));
+            ranges.push(range);
+        }
+        start += line.length + 1;
+    });
+    window.CSS.highlights.set("my-chords", new window.Highlight(...ranges));
+}
+byId("popupTexto")?.addEventListener("input", () => { if (editingKey) paintTypedChords(); });
+
+// Mientras se escribe, las flechas y los deslizamientos no deben cambiar de canción
+["keydown", "keyup", "touchstart", "touchend"].forEach(type => byId("popupTexto")?.addEventListener(type, e => {
+    if (!editingKey) return;
+    e.stopPropagation();
+    if (type === "keydown" && e.key === "Enter") {
+        e.preventDefault();
+        document.execCommand("insertText", false, "\n");
+    }
+}));
+byId("popupTexto")?.addEventListener("paste", e => {
+    if (!editingKey) return;
+    e.preventDefault();
+    document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+});
 
 window.renderPopupLyrics = function() {
     const textoElem = document.getElementById("popupTexto");
     const transpInfoElem = document.getElementById("popupTranspInfo");
     if(!textoElem || !window.originalPopupLyrics) return;
+    if (editingKey === myKey()) return; // no pisar lo que se está escribiendo
+    if (editingKey) endMyEdit();
 
     let content = window.originalPopupLyrics;
     
@@ -2492,10 +2686,11 @@ window.renderPopupLyrics = function() {
     // Quitar cualquier tag <pre> residual
     content = content.replace(/<\/?pre[^>]*>/gi, "");
 
-    if (!content.includes('class="chord"') && !content.includes("class='chord'")) {
-        content = window.formatLyricsWithChords(content);
-        window.originalPopupLyrics = content;
-    }
+    content = window.formatLyricsWithChords(content);
+    window.originalPopupLyrics = content;
+    const mine = localStorage.getItem(myKey());
+    refreshMyMenu(mine);
+    if (mine && !showingOriginal) content = window.formatLyricsWithChords(mine);
 
     // NORMALIZACIÓN ESTRUCTURAL PROACTIVA
     content = content.replace(/<\/?pre[^>]*>/gi, "");
@@ -2506,18 +2701,14 @@ window.renderPopupLyrics = function() {
     
     // 3. Limpiar saltos de línea múltiples consecutivos redundantes
     content = content.replace(/\n{3,}/g, '\n\n');
-    content = content.trim();
+    content = content.replace(/^(?:\s*\n)+/, "").trimEnd();
 
     if (window.transposeOffset !== 0) {
         const originalKey = getOriginalKey(window.originalPopupLyrics);
-        const currentKey = getTransposedKeyName(window.originalPopupLyrics, window.transposeOffset);
         if (originalKey) {
             const offsetStr = (window.transposeOffset > 0 ? "+" : "") + window.transposeOffset;
-            if (currentKey && currentKey !== originalKey) {
-                transpInfoElem.textContent = `Tono Actual: ${currentKey} (Original: ${originalKey} | ${offsetStr} semitono(s))`;
-            } else {
-                transpInfoElem.textContent = `Tono Original: ${originalKey} | Transposición: ${offsetStr} semitono(s)`;
-            }
+            const unit = Math.abs(window.transposeOffset) === 1 ? "semitono" : "semitonos";
+            transpInfoElem.textContent = `Tono original: ${originalKey} | ${offsetStr} ${unit}`;
             transpInfoElem.style.display = "block";
         } else {
             transpInfoElem.style.display = "none";
@@ -2526,13 +2717,20 @@ window.renderPopupLyrics = function() {
         transpInfoElem.style.display = "none";
     }
 
+    // Ancho fijo del bloque centrado: el de la línea más larga en cualquier tono y notación,
+    // para que la letra no se desplace a los lados al usar esos botones
+    const sizer = document.createElement("div");
+    let widestLine = 0;
+    for (let semitones = 0; semitones < 12; semitones++) {
+        for (const toLatin of [false, true]) {
+            sizer.innerHTML = mapChords(content, text => processChordString(text, semitones, toLatin));
+            sizer.textContent.split("\n").forEach(line => { widestLine = Math.max(widestLine, line.length); });
+        }
+    }
+    textoElem.style.minWidth = `min(${widestLine}ch, 100%)`;
+
     if (window.showChords) {
-        const temp = document.createElement("div");
-        temp.innerHTML = content;
-        temp.querySelectorAll(".chord").forEach(span => {
-            span.textContent = processChordString(span.textContent, window.transposeOffset, window.chordNotation === "latin");
-        });
-        content = temp.innerHTML;
+        content = mapChords(content, text => processChordString(text, window.transposeOffset, window.chordNotation === "latin"));
         textoElem.innerHTML = content;
         textoElem.classList.remove("sin-acordes");
     } else {
@@ -7582,13 +7780,13 @@ onDomReady(() => {
     }
   });
 
-  // Selector "Ordenar por" (Más recientes, A-Z, Z-A, Autor)
-  // Por defecto se muestra visualmente en "Más recientes", pero permanece inactivo
-  // hasta que el usuario lo manipula explícitamente.
+  // Selector "Ordenar por" (Aleatorio, Más recientes, A-Z, Z-A, Autor)
+  // Al entrar se muestra "Aleatorio" y las canciones salen mezcladas; el orden elegido solo se aplica
+  // cuando el usuario lo escoge en la lista.
   const sortSelectEl = document.getElementById("sortSongsSelect");
   if (sortSelectEl) {
     sortSelectEl.selectedIndex = 0;
-    sortSelectEl.value = "recent";
+    sortSelectEl.value = "random";
     window.userManualSortActive = false;
     try {
       localStorage.removeItem("voxdei_song_sort_order");
@@ -7597,10 +7795,14 @@ onDomReady(() => {
     }
 
     sortSelectEl.addEventListener("change", function() {
-      window.userManualSortActive = true;
+      const wantsRandom = this.value === "random";
+      window.userManualSortActive = !wantsRandom;
       this.dataset.userChanged = "true";
 
-      if (typeof window.sortSongsByCurrentCriteria === "function") {
+      if (wantsRandom) {
+        window.shuffleSongs(allSongs);
+        if (filteredSongs.length > 0) window.shuffleSongs(filteredSongs);
+      } else if (typeof window.sortSongsByCurrentCriteria === "function") {
         window.sortSongsByCurrentCriteria(allSongs);
         if (filteredSongs.length > 0) {
           window.sortSongsByCurrentCriteria(filteredSongs);
@@ -8174,6 +8376,10 @@ onDomReady(() => {
     const savedNote = localStorage.getItem("voxdei_note_" + titulo) || "";
     const notesBadge = document.getElementById("notesBadgeDot");
     if (notesBadge) notesBadge.style.display = savedNote.trim() ? "inline-block" : "none";
+    const noteKey = "song_notes_" + titulo.trim().toLowerCase().replace(/\s+/g, "_");
+    const hasNote = savedNote.trim() || Object.keys(localStorage).some(k => k === noteKey || k.startsWith(noteKey + "_"));
+    const noteOption = document.getElementById("btnPopupOptionNote");
+    if (noteOption) noteOption.style.display = hasNote ? "" : "none";
 
     if (!letraHtml.includes('class="chord"') && !letraHtml.includes("class='chord'")) {
         letraHtml = window.formatLyricsWithChords(letraHtml);
@@ -8182,6 +8388,7 @@ onDomReady(() => {
     
     window.transposeOffset = 0;
     if (transposeValueDisplay) transposeValueDisplay.textContent = "0";
+    window.resetMyView();
 
     settingsMenu?.classList.remove("active");
     settingsBtn?.classList.remove("active");
@@ -8689,7 +8896,7 @@ onDomReady(() => {
   /* =========================================================
      SISTEMA DE CUADERNO DE ENSAYO Y NOTAS (EVENT LISTENERS)
   ========================================================== */
-  const btnNotesFab = document.getElementById("btnNotesFab");
+  const btnNotesFab = document.getElementById("btnPopupOptionNote");
   const popupSongNotesModal = document.getElementById("popupSongNotesModal");
   const closeNotesModalBtn = document.getElementById("closeNotesModalBtn");
   const btnCloseNotesModal = document.getElementById("btnCloseNotesModal");
