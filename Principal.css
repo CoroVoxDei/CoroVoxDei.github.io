@@ -2762,10 +2762,48 @@ body.light-mode .popup-autor {
 .popup-transp-info {
   font-size: 0.8rem;
   color: #71717a;
-  margin-top: 10px;
+  margin: 14px 0 0; /* separado de la etiqueta y del autor */
   font-weight: 500;
   display: none; /* Se activa vía JS */
   text-align: center;
+}
+
+/* EDITAR PARA MÍ: barra de herramientas sobre la letra */
+.my-edit-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 0;
+  margin-bottom: 14px;
+  background: inherit;
+}
+.my-edit-bar button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+}
+.my-edit-bar .my-edit-save {
+  background: #a51e17;
+  border-color: #a51e17;
+  color: #ffffff;
+}
+.popup-letra[contenteditable="true"] {
+  outline: none;
+}
+::highlight(my-chords) {
+  color: #ffca28;
+}
+body.light-mode ::highlight(my-chords) {
+  color: #d97706;
 }
 
 /* LETRA Y ACORDES - ROBOTO MONO - ESTILO IMAGEN REFERENCIA */
